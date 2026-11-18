@@ -29,25 +29,26 @@ Dev 1          -->  wires everything into one climb scene
 
 ## Role map (assign names here)
 
-| Role | Focus | Name |
-| --- | --- | --- |
-| Dev 1 | Architecture, master scene, glue | |
-| Dev 2 | Player movement (Icy Tower) | |
-| Dev 3 | Platform generator (seed) | |
-| Dev 4 | Rising floor, Shift gamble, loosen beat | |
-| Dev 5 | Five zones + shrink curve | |
-| Dev 6 | UI, score, death, local best, feel wiring | |
-| Art 1 | Environment / shaft | |
-| Art 2 | Player Shift key | |
-| Art 3 | Platforms + stamps | |
-| Art 4 | VFX | |
-| Art 5 | UI art + splash cutscene | |
+| Role  | Focus                                     | Name           |
+| ----- | ----------------------------------------- | -------------- |
+| Dev 1 | Architecture, master scene, glue          | eslam بل عافية |
+| Dev 2 | Player movement (Icy Tower)               | bodo           |
+| Dev 3 | Platform generator (seed)                 |                |
+| Dev 4 | Rising floor, Shift gamble, loosen beat   |                |
+| Dev 5 | Five zones + shrink curve                 |                |
+| Dev 6 | UI, score, death, local best, feel wiring |                |
+| Art 1 | Environment / shaft                       |                |
+| Art 2 | Player Shift key                          |                |
+| Art 3 | Platforms + stamps                        |                |
+| Art 4 | VFX                                       |                |
+| Art 5 | UI art + splash cutscene                  |                |
 
 ---
 
 ## What we're building (whole team)
 
 ### Need
+
 - One climb scene, side view, one screen wide, scrolls up
 - Icy Tower run → jump height from speed → air steer
 - Rising floor kills; Shift restarts immediately after death
@@ -61,10 +62,12 @@ Dev 1          -->  wires everything into one climb scene
 - First-launch splash cutscene once; skip forever after
 
 ### Want (if time)
+
 - Full SFX list wired
 - Stronger VFX polish on loosen / dust / gamble shake
 
 ### Not doing
+
 - True escape / ending
 - Shown seeds, shared seeds, replay seed
 - Enemies, combat, extra hazards
@@ -80,6 +83,7 @@ Dev 1          -->  wires everything into one climb scene
 **You own:** the empty project becoming one playable climb scene that other people plug into.
 
 ### You do
+
 1. Create folder layout: `Scripts/`, `Art/`, `Data/`, `Prefabs/`, `Scenes/Climb.unity` (master).
 2. Define shared types everyone else uses:
    - Run state (floor, multiplier, gamble tier, zone, phase)
@@ -93,6 +97,7 @@ Dev 1          -->  wires everything into one climb scene
 6. Import everyone else’s prefabs into `Climb.unity`. Resolve merge conflicts. Nobody else touches master scene.
 
 ### You take work from
+
 | From | What you take |
 | --- | --- |
 | Dev 2 | Player prefab + how to spawn it |
@@ -103,6 +108,7 @@ Dev 1          -->  wires everything into one climb scene
 | Art 1–5 | Final sprites/prefabs to swap onto greyboxes |
 
 ### You give work to
+
 | To | What you give |
 | --- | --- |
 | All Devs | Event names, data asset slots, “do not edit Climb.unity” rule |
@@ -110,6 +116,7 @@ Dev 1          -->  wires everything into one climb scene
 | Art 1 | Camera / playfield size so framing matches |
 
 ### Done when
+
 - Empty Climb scene runs, rolls a seed, can start/stop a run
 - Another Dev can drop a prefab in without editing your scripts
 - Pools exist and do not allocate every frame once filled
@@ -121,6 +128,7 @@ Dev 1          -->  wires everything into one climb scene
 **You own:** the Shift key body moving like Icy Tower. Nothing else.
 
 ### You do
+
 1. A / D run: accelerate, reverse bleeds speed, top speed cap.
 2. Space jump: jump height scales with horizontal speed; air steer allowed.
 3. Jump buffer `0.10s`. Coyote time `0.12s`.
@@ -136,6 +144,7 @@ Dev 1          -->  wires everything into one climb scene
    - top speed mult, accel mult, takeoff delay, post-land squat
 
 ### You take work from
+
 | From | What you take |
 | --- | --- |
 | Dev 1 | Movement settings asset, input contract, events |
@@ -144,6 +153,7 @@ Dev 1          -->  wires everything into one climb scene
 | Art 2 | Key sprite / anim (greybox box until then) |
 
 ### You give work to
+
 | To | What you give |
 | --- | --- |
 | Dev 1 | Player prefab |
@@ -152,6 +162,7 @@ Dev 1          -->  wires everything into one climb scene
 | Dev 6 | Combo bark event (floors skipped + world position) |
 
 ### Done when
+
 - Greybox key can run, build speed, jump higher when fast, land, combo-bark
 - Soda delay can postpone takeoff without dropping the press
 - Numbers are in data, not magic literals in Update
@@ -163,6 +174,7 @@ Dev 1          -->  wires everything into one climb scene
 **You own:** endless platforms from the hidden run seed. Floor number = rows climbed.
 
 ### You do
+
 1. Deterministic layout from run seed (same seed = same layout).
 2. Also derive **zone order** data from the seed (Dev 5 consumes it). Same zone never follows itself.
 3. Each row: **1 or 2 platforms** + hole. Two platforms + one hole must fit on one screen.
@@ -176,6 +188,7 @@ Dev 1          -->  wires everything into one climb scene
 9. Spawn/recycle platforms with scroll (pool; no per-frame Instantiate in climb loop).
 
 ### You take work from
+
 | From | What you take |
 | --- | --- |
 | Dev 1 | Seed on run start, generator settings asset, pool pattern |
@@ -184,6 +197,7 @@ Dev 1          -->  wires everything into one climb scene
 | Art 3 | Platform prefabs / variants per zone + stamped A/D/Space |
 
 ### You give work to
+
 | To | What you give |
 | --- | --- |
 | Dev 1 | Generator prefab |
@@ -192,6 +206,7 @@ Dev 1          -->  wires everything into one climb scene
 | Dev 5 | Zone order sequence from seed |
 
 ### Done when
+
 - New seed → new layout; never shows seed to player
 - 0–49 stamped; from 50 layout still valid under fit rules
 - Endless climb recycles rows without stutter
@@ -203,6 +218,7 @@ Dev 1          -->  wires everything into one climb scene
 **You own:** the only killer, and the two pause clocks.
 
 ### You do
+
 1. **Rising floor**
    - Rises and speeds up with floor height even with zero gambles (Icy Tower-shaped curve)
    - Each accepted gamble adds **one permanent scroll tier** (~+15% rise speed each)
@@ -220,6 +236,7 @@ Dev 1          -->  wires everything into one climb scene
 4. Fire events: gamble start / accept / ignore / loosen start / end / death
 
 ### You take work from
+
 | From | What you take |
 | --- | --- |
 | Dev 1 | Floor settings asset, phase control, events |
@@ -229,6 +246,7 @@ Dev 1          -->  wires everything into one climb scene
 | Art 4 | Pour / crack / shake hooks |
 
 ### You give work to
+
 | To | What you give |
 | --- | --- |
 | Dev 1 | Floor/gamble/loosen prefab |
@@ -237,6 +255,7 @@ Dev 1          -->  wires everything into one climb scene
 | Art 2 / Art 4 | Loosen timing so anim/VFX can play |
 
 ### Done when
+
 - Floor alone can kill a standing player eventually
 - Gamble pause is safe; accept doubles score mult and speeds floor
 - Loosen never kills; order vs gamble is correct
@@ -248,22 +267,24 @@ Dev 1          -->  wires everything into one climb scene
 **You own:** the five gunk effects and the shrink-with-greed curve.
 
 ### You do
+
 1. Floors **0–49**: no zone (Clean).
 2. From 50: one zone covers the next **50** floors, then replace. Never stack. Same zone cannot follow itself.
 3. Whole stretch looks like that gunk, **including the first platform**, so player sees it before committing.
 4. Effects at full strength (tier 0):
    | Zone | Effect |
-   | --- | --- |
-   | Soda | Takeoff delayed **0.12s** (press kept; coyote still applies) |
-   | Coffee | Top run speed **1.20×** (player only; never required to clear a gap; does not speed floor) |
-   | Dust | Light haze; key + platforms + countdown stay readable |
-   | Hair | Acceleration **0.75×**; top speed unchanged |
-   | Crumbs | After land, squat **0.12s** before run; jump itself not delayed |
+    | --- | --- |
+    | Soda | Takeoff delayed **0.12s** (press kept; coyote still applies) |
+    | Coffee | Top run speed **1.20×** (player only; never required to clear a gap; does not speed floor) |
+    | Dust | Light haze; key + platforms + countdown stay readable |
+    | Hair | Acceleration **0.75×**; top speed unchanged |
+    | Crumbs | After land, squat **0.12s** before run; jump itself not delayed |
 5. Shrink: strength = `0.75 ^ gambleTier` (tier 0 = 100%). All five shrink, Coffee included. Late game = fast floor, zones fade to a trace.
 6. Push modifiers into Dev 2’s hooks. Keep strengths in data.
 7. On stretch start: fire zone name event one word — Soda / Coffee / Dust / Hair / Crumbs.
 
 ### You take work from
+
 | From | What you take |
 | --- | --- |
 | Dev 1 | Zone settings asset |
@@ -273,6 +294,7 @@ Dev 1          -->  wires everything into one climb scene
 | Art 1 / Art 3 / Art 4 | Tint, platform look, dust motes |
 
 ### You give work to
+
 | To | What you give |
 | --- | --- |
 | Dev 2 | Live modifiers |
@@ -281,6 +303,7 @@ Dev 1          -->  wires everything into one climb scene
 | Art 4 | Dust on/off |
 
 ### Done when
+
 - All five zones playable with greybox reads
 - Strength shrinks when player gambles
 - Coffee never required; Hair still reachable with long runway (coord with Dev 3)
@@ -292,6 +315,7 @@ Dev 1          -->  wires everything into one climb scene
 **You own:** everything on-screen that is not the playfield world, plus persistence.
 
 ### You do
+
 1. **HUD while climbing:** floor, multiplier, product (= floors × multiplier).
 2. **Zone label:** one word when a stretch starts.
 3. **Gamble countdown:** top of screen, clear of playfield; reads Dev 4 events.
@@ -305,6 +329,7 @@ Dev 1          -->  wires everything into one climb scene
 9. Hook SFX ids even if audio is temp: jump, land, soda late, crumb squat, zone sting, countdown tick/accept/ignore, loosen+pour, death, combo.
 
 ### You take work from
+
 | From | What you take |
 | --- | --- |
 | Dev 1 | Events, pools, cutscene-seen flag |
@@ -314,12 +339,14 @@ Dev 1          -->  wires everything into one climb scene
 | Art 5 | HUD, countdown, death card, cutscene, combo word art |
 
 ### You give work to
+
 | To | What you give |
 | --- | --- |
 | Dev 1 | UI canvases as prefabs |
 | Art 5 | Exact slot list (what images go where) |
 
 ### Done when
+
 - Full loop: cutscene (once) → climb → HUD updates → gamble UI → death → Shift restart
 - Local best persists between sessions
 
@@ -332,35 +359,37 @@ Dev 1          -->  wires everything into one climb scene
 **You own:** the one-screen shaft the climb lives in.
 
 ### You do
+
 1. Side-view shaft, full bleed behind platforms. One looping / scrollable treatment for the whole game.
 2. Background must not hide platforms or the key.
 3. Zone edge tints for the whole stretch (readable at a glance):
-
    | Zone | Read |
-   | --- | --- |
-   | Clean | Dull plastic |
-   | Soda | Amber, sticky highlights |
-   | Coffee | Dark brown |
-   | Dust | Pale haze (key + ledges still visible) |
-   | Hair | Dark strands on the gunk |
-   | Crumbs | Tan specks |
-
+    | --- | --- |
+    | Clean | Dull plastic |
+    | Soda | Amber, sticky highlights |
+    | Coffee | Dark brown |
+    | Dust | Pale haze (key + ledges still visible) |
+    | Hair | Dark strands on the gunk |
+    | Crumbs | Tan specks |
 4. Mood: inside a sticky keyboard switch. Dull plastic, not cute UI candy.
 5. Deliver a framing guide: playfield box vs top HUD band (so Dev 6 / Dev 1 don’t cover the jump).
 
 ### You take work from
+
 | From | What you take |
 | --- | --- |
 | Dev 1 | Playfield width / camera size |
 | Dev 5 | When zone changes (tint swap) |
 
 ### You give work to
+
 | To | What you give |
 | --- | --- |
 | Dev 1 | Env prefab / sprites |
 | Dev 5 / Art 4 | Tint colors to match VFX |
 
 ### Done when
+
 - Shaft looks finished in Climb scene with greybox platforms
 - All six reads (clean + 5 zones) distinguishable in one glance
 
@@ -371,6 +400,7 @@ Dev 1          -->  wires everything into one climb scene
 **You own:** the Shift key character.
 
 ### You do
+
 1. Whole key body, silhouette **darker than every zone**.
 2. States: idle, run, jump, land squash, crumb squat.
 3. Loosen beat: slight lift + crack-of-light readiness (coord with Art 4 pour).
@@ -378,18 +408,21 @@ Dev 1          -->  wires everything into one climb scene
 5. Size matches Dev 2 (~1/5 screen width). Do not redesign size without Dev 2 + Dev 3.
 
 ### You take work from
+
 | From | What you take |
 | --- | --- |
 | Dev 2 | Pivot, collider box, state list |
 | Dev 4 | Loosen timing |
 
 ### You give work to
+
 | To | What you give |
 | --- | --- |
 | Dev 2 | Sprite / animator on player prefab |
 | Dev 6 / Art 5 | Death pose if used on card |
 
 ### Done when
+
 - Key reads instantly on every zone tint
 - Land / squat / loosen have a visible change
 
@@ -400,6 +433,7 @@ Dev 1          -->  wires everything into one climb scene
 **You own:** every landable ledge.
 
 ### You do
+
 1. Platform set for Clean + each zone material (match Art 1 table).
 2. Tutorial stamps for floors 0–49: **A**, **D**, **Space** variants (every run).
 3. Side-ledge variants.
@@ -407,18 +441,21 @@ Dev 1          -->  wires everything into one climb scene
 5. Min platform width = key width (get number from Dev 2 / Dev 3). Build to that grid.
 
 ### You take work from
+
 | From | What you take |
 | --- | --- |
 | Dev 3 | Prefab slots, width grid |
 | Art 1 | Palette so platforms match shaft |
 
 ### You give work to
+
 | To | What you give |
 | --- | --- |
 | Dev 3 | Prefabs / sprites to spawn |
 | Dev 5 | Zone variants |
 
 ### Done when
+
 - Dev 3 can swap greyboxes for real art with no logic change
 - Stamped tutorial platforms exist
 
@@ -429,6 +466,7 @@ Dev 1          -->  wires everything into one climb scene
 **You own:** motion and particles that sell the jam / death / zones.
 
 ### You do
+
 1. Dust motes (pooled). Never hide key or next ledge. Countdown stays clear.
 2. Light zone particles / sticky highlights (Soda/Coffee especially).
 3. Loosen: crack of light + garbage pour-in.
@@ -436,6 +474,7 @@ Dev 1          -->  wires everything into one climb scene
 5. Optional support for combo word pop motion if not pure UI.
 
 ### You take work from
+
 | From | What you take |
 | --- | --- |
 | Dev 1 | Dust mote pool |
@@ -444,11 +483,13 @@ Dev 1          -->  wires everything into one climb scene
 | Art 1 | Colors |
 
 ### You give work to
+
 | To | What you give |
 | --- | --- |
 | Dev 1 / Dev 6 | Prefabs hooked to events |
 
 ### Done when
+
 - Dust / pour / shakes visible in-game without hurting readability
 
 ---
@@ -458,6 +499,7 @@ Dev 1          -->  wires everything into one climb scene
 **You own:** 2D UI art and the one-time splash.
 
 ### You do
+
 1. **Splash cutscene** (first launch only): keyboard gets splashed → player presses Shift → key sticks → climb. Stills or short anim OK.
 2. HUD layout: floor, multiplier, product — cab-ephemera clarity, not covering the key.
 3. Gamble countdown presentation (top, readable during Dust).
@@ -465,17 +507,20 @@ Dev 1          -->  wires everything into one climb scene
 5. Zone name label style + combo words: Hop, Pop, Loose, Rattle, Spring.
 
 ### You take work from
+
 | From | What you take |
 | --- | --- |
 | Dev 6 | Exact UI slots and text fields |
 | Dev 1 | Pool objects for words / labels |
 
 ### You give work to
+
 | To | What you give |
 | --- | --- |
 | Dev 6 | Sprites / layouts / cutscene sequence |
 
 ### Done when
+
 - Dev 6 can drop art into canvases with no redesign
 - Cutscene has a clear “press Shift” moment
 
