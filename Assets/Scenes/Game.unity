@@ -553,7 +553,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1885784376
 Transform:
   m_ObjectHideFlags: 0
@@ -591,6 +591,8 @@ MonoBehaviour:
   jumpVelocity: 12
   gravity: 24.525
   horizontalSpeed: 6
+  playerWidth: 0.6
+  playerHeight: 1
   reachSafety: 0.7
   minVerticalGap: 1.4
   maxVerticalGap: 2

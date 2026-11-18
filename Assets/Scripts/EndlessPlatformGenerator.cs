@@ -22,6 +22,9 @@ public class EndlessPlatformGenerator : MonoBehaviour
     public float gravity = 24.525f;
     public float horizontalSpeed = 6f;
 
+    public float playerWidth = 0.6f;
+    public float playerHeight = 1f;
+
     [Range(0.1f, 1f)]
     public float reachSafety = 0.7f;
 
@@ -272,14 +275,17 @@ public class EndlessPlatformGenerator : MonoBehaviour
         }
     }
 
+    
     void GenerateNextBelow()
     {
         float width = GetRandomWidth();
 
         float gap = GetRandomGap();
 
+        // Even when generating downward, the lower platform must be climbable back to the platform above it.
+
         float horizontalReach =
-            CalculateDownwardReach(gap);
+            CalculateUpwardReach(gap);
 
         float newX = GetValidX(
             lowestPlatform,
@@ -297,6 +303,7 @@ public class EndlessPlatformGenerator : MonoBehaviour
 
         lowestGeneratedY = newY;
     }
+
 
   
 
@@ -330,6 +337,7 @@ public class EndlessPlatformGenerator : MonoBehaviour
 
    
 
+    
     float GetValidX(
         PlatformData previous,
         float newWidth,
@@ -344,28 +352,33 @@ public class EndlessPlatformGenerator : MonoBehaviour
         float maxWorldX =
             worldWidth / 2f - halfWidth;
 
-        
-        float centerX = Mathf.Clamp(
-            previous.x,
-            minWorldX,
-            maxWorldX
-        );
+        // Calculate a conservative landing allowance.
+        float landingAllowance =
+            halfWidth + playerWidth / 2f;
+
+        float totalReach =
+            horizontalReach + landingAllowance;
 
         float minX = Mathf.Max(
-            centerX - horizontalReach,
+            previous.x - totalReach,
             minWorldX
         );
 
         float maxX = Mathf.Min(
-            centerX + horizontalReach,
+            previous.x + totalReach,
             maxWorldX
         );
 
         if (minX > maxX)
-            return centerX;
+            return Mathf.Clamp(
+                previous.x,
+                minWorldX,
+                maxWorldX
+            );
 
         return Random.Range(minX, maxX);
     }
+
 
     float GetRandomWidth()
     {
@@ -426,4 +439,53 @@ public class EndlessPlatformGenerator : MonoBehaviour
 
         return obj;
     }
+
+
+     
+    void OnDrawGizmos()
+    {
+        if (highestPlatform != null)
+        {
+            Gizmos.color = Color.green;
+
+            Gizmos.DrawWireSphere(
+                new Vector3(
+                    highestPlatform.x,
+                    highestPlatform.y,
+                    0
+                ),
+                0.35f
+            );
+        }
+
+        if (lowestPlatform != null)
+        {
+            Gizmos.color = Color.blue;
+
+            Gizmos.DrawWireSphere(
+                new Vector3(
+                    lowestPlatform.x,
+                    lowestPlatform.y,
+                    0
+                ),
+                0.35f
+            );
+        }
+
+        if (player != null)
+        {
+            Gizmos.color = Color.yellow;
+
+            Gizmos.DrawWireCube(
+                player.position,
+                new Vector3(
+                    playerWidth,
+                    playerHeight,
+                    0
+                )
+            );
+        }
+    }
+
+
 }
