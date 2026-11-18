@@ -591,11 +591,11 @@ MonoBehaviour:
   jumpVelocity: 12
   gravity: 24.525
   horizontalSpeed: 6
-  reachSafety: 0.8
-  minVerticalGap: 0.8
-  maxVerticalGap: 1.7
-  spawnAhead: 20
-  cleanupBelow: 15
+  reachSafety: 0.7
+  minVerticalGap: 1.4
+  maxVerticalGap: 2
+  spawnAbove: 20
+  spawnBelow: 20
   startingY: 0
   startingWidth: 5
 --- !u!1660057539 &9223372036854775807

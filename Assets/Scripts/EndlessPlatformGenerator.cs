@@ -12,25 +12,26 @@ public class EndlessPlatformGenerator : MonoBehaviour
     public float wallThickness = 0.5f;
     public float wallHeight = 100f;
 
-    [Header("Platforms")]
+    [Header("Platform Settings")]
     public float minPlatformWidth = 1.5f;
     public float maxPlatformWidth = 3f;
     public float platformThickness = 0.2f;
 
-    [Header("Jump Physics")]
+    [Header("Player Physics")]
     public float jumpVelocity = 12f;
     public float gravity = 24.525f;
     public float horizontalSpeed = 6f;
-    [Range(0.1f, 1f)]
-    public float reachSafety = 0.8f;
 
-    [Header("Vertical Generation")]
-    public float minVerticalGap = 0.8f;
-    public float maxVerticalGap = 1.7f;
+    [Range(0.1f, 1f)]
+    public float reachSafety = 0.7f;
+
+    [Header("Vertical Spacing")]
+    public float minVerticalGap = 1.4f;
+    public float maxVerticalGap = 2f;
 
     [Header("Endless Generation")]
-    public float spawnAhead = 20f;
-    public float cleanupBelow = 15f;
+    public float spawnAbove = 20f;
+    public float spawnBelow = 20f;
 
     [Header("Starting Platform")]
     public float startingY = 0f;
@@ -44,47 +45,58 @@ public class EndlessPlatformGenerator : MonoBehaviour
         public float width;
     }
 
-    private readonly List<GameObject> spawnedPlatforms =
+    private List<GameObject> spawnedPlatforms =
         new List<GameObject>();
 
-    private PlatformData previousPlatform;
+    private PlatformData highestPlatform;
+    private PlatformData lowestPlatform;
+
+    private float highestGeneratedY;
+    private float lowestGeneratedY;
 
     private GameObject leftWall;
     private GameObject rightWall;
 
-    private float highestGeneratedY;
     private Sprite runtimeSprite;
 
     void Start()
     {
         if (player == null)
         {
-            Debug.LogError("Assign the Player in the Inspector!");
+            Debug.LogError("Assign Player in Inspector!");
             enabled = false;
             return;
         }
 
         if (gravity <= 0 || jumpVelocity <= 0 ||
-            horizontalSpeed <= 0 || worldWidth <= 0)
+            horizontalSpeed <= 0 || worldWidth <= 0 ||
+            maxPlatformWidth <= 0)
         {
-            Debug.LogError("Invalid generator physics settings!");
+            Debug.LogError("Invalid generator settings!");
             enabled = false;
             return;
         }
 
         CreateRuntimeSprite();
+
         CreateWalls();
 
-        previousPlatform = CreatePlatform(
+        // Starting platform
+        PlatformData startingPlatform = CreatePlatform(
             0f,
             startingY,
             startingWidth
         );
 
-        highestGeneratedY = startingY;
+        highestPlatform = startingPlatform;
+        lowestPlatform = startingPlatform;
 
-        // Generate the initial platforms.
-        GenerateAhead();
+        highestGeneratedY = startingY;
+        lowestGeneratedY = startingY;
+
+        // Generate initial world in both directions.
+        GenerateAbove();
+        GenerateBelow();
     }
 
     void Update()
@@ -92,8 +104,10 @@ public class EndlessPlatformGenerator : MonoBehaviour
         if (player == null) return;
 
         UpdateWalls();
-        GenerateAhead();
-        CleanupOldPlatforms();
+
+        GenerateAbove();
+
+        GenerateBelow();
     }
 
   
@@ -123,14 +137,14 @@ public class EndlessPlatformGenerator : MonoBehaviour
             "Left Wall",
             Vector2.zero,
             new Vector2(wallThickness, wallHeight),
-            true
+            false
         );
 
         rightWall = CreateRectangle(
             "Right Wall",
             Vector2.zero,
             new Vector2(wallThickness, wallHeight),
-            true
+            false
         );
     }
 
@@ -149,7 +163,7 @@ public class EndlessPlatformGenerator : MonoBehaviour
         );
     }
 
-   
+  
 
     PlatformData CreatePlatform(
         float x,
@@ -164,6 +178,20 @@ public class EndlessPlatformGenerator : MonoBehaviour
             true
         );
 
+        // Make the platform one-way.
+        BoxCollider2D collider =
+            platform.GetComponent<BoxCollider2D>();
+
+        PlatformEffector2D effector =
+            platform.AddComponent<PlatformEffector2D>();
+
+        collider.usedByEffector = true;
+
+        effector.useOneWay = true;
+        effector.useSideFriction = false;
+        effector.useSideBounce = false;
+        effector.surfaceArc = 180f;
+
         PlatformData data = new PlatformData();
 
         data.gameObject = platform;
@@ -176,86 +204,45 @@ public class EndlessPlatformGenerator : MonoBehaviour
         return data;
     }
 
-  
+    
 
-    void GenerateAhead()
+    void GenerateAbove()
     {
-        float targetY = player.position.y + spawnAhead;
+        float targetY = player.position.y + spawnAbove;
 
         int safetyCounter = 0;
 
         while (highestGeneratedY < targetY &&
                safetyCounter < 100)
         {
-            GenerateNextPlatform();
+            GenerateNextAbove();
             safetyCounter++;
         }
 
         if (safetyCounter >= 100)
         {
-            Debug.LogError(
-                "Generation safety limit reached!"
-            );
+            Debug.LogError("Upward generation limit reached!");
         }
     }
 
-  
-
-    void GenerateNextPlatform()
+    void GenerateNextAbove()
     {
-        float width = Random.Range(
-            minPlatformWidth,
-            maxPlatformWidth
-        );
+        float width = GetRandomWidth();
 
-      
-        width = Mathf.Min(width, worldWidth);
-
-        float maxGap = Mathf.Min(
-            maxVerticalGap,
-            jumpVelocity * jumpVelocity /
-            (2f * gravity) * 0.75f
-        );
-
-        float minGap = Mathf.Min(
-            minVerticalGap,
-            maxGap
-        );
-
-        float verticalGap = Random.Range(
-            minGap,
-            maxGap
-        );
+        float gap = GetRandomGap();
 
         float horizontalReach =
-            CalculateHorizontalReach(verticalGap);
+            CalculateUpwardReach(gap);
 
-        horizontalReach *= reachSafety;
-
-        float halfWidth = width / 2f;
-
-        float minWorldX =
-            -worldWidth / 2f + halfWidth;
-
-        float maxWorldX =
-            worldWidth / 2f - halfWidth;
-
-        float minX = Mathf.Max(
-            previousPlatform.x - horizontalReach,
-            minWorldX
+        float newX = GetValidX(
+            highestPlatform,
+            width,
+            horizontalReach
         );
 
-        float maxX = Mathf.Min(
-            previousPlatform.x + horizontalReach,
-            maxWorldX
-        );
+        float newY = highestPlatform.y + gap;
 
-        float newX = Random.Range(minX, maxX);
-
-        float newY =
-            previousPlatform.y + verticalGap;
-
-        previousPlatform = CreatePlatform(
+        highestPlatform = CreatePlatform(
             newX,
             newY,
             width
@@ -266,26 +253,148 @@ public class EndlessPlatformGenerator : MonoBehaviour
 
 
 
+    void GenerateBelow()
+    {
+        float targetY = player.position.y - spawnBelow;
+
+        int safetyCounter = 0;
+
+        while (lowestGeneratedY > targetY &&
+               safetyCounter < 100)
+        {
+            GenerateNextBelow();
+            safetyCounter++;
+        }
+
+        if (safetyCounter >= 100)
+        {
+            Debug.LogError("Downward generation limit reached!");
+        }
+    }
+
+    void GenerateNextBelow()
+    {
+        float width = GetRandomWidth();
+
+        float gap = GetRandomGap();
+
+        float horizontalReach =
+            CalculateDownwardReach(gap);
+
+        float newX = GetValidX(
+            lowestPlatform,
+            width,
+            horizontalReach
+        );
+
+        float newY = lowestPlatform.y - gap;
+
+        lowestPlatform = CreatePlatform(
+            newX,
+            newY,
+            width
+        );
+
+        lowestGeneratedY = newY;
+    }
+
+  
+
+    float CalculateUpwardReach(float verticalGap)
+    {
+        float discriminant =
+            jumpVelocity * jumpVelocity -
+            2f * gravity * verticalGap;
+
+        if (discriminant <= 0f)
+            return 0f;
+
+        float landingTime =
+            (jumpVelocity + Mathf.Sqrt(discriminant))
+            / gravity;
+
+        return horizontalSpeed * landingTime * reachSafety;
+    }
+
+    float CalculateDownwardReach(float verticalGap)
+    {
+        // Assumes the player begins falling from rest.
+        float fallingTime = Mathf.Sqrt(
+            2f * verticalGap / gravity
+        );
+
+        return horizontalSpeed *
+               fallingTime *
+               reachSafety;
+    }
+
+   
+
+    float GetValidX(
+        PlatformData previous,
+        float newWidth,
+        float horizontalReach
+    )
+    {
+        float halfWidth = newWidth / 2f;
+
+        float minWorldX =
+            -worldWidth / 2f + halfWidth;
+
+        float maxWorldX =
+            worldWidth / 2f - halfWidth;
+
+        
+        float centerX = Mathf.Clamp(
+            previous.x,
+            minWorldX,
+            maxWorldX
+        );
+
+        float minX = Mathf.Max(
+            centerX - horizontalReach,
+            minWorldX
+        );
+
+        float maxX = Mathf.Min(
+            centerX + horizontalReach,
+            maxWorldX
+        );
+
+        if (minX > maxX)
+            return centerX;
+
+        return Random.Range(minX, maxX);
+    }
+
+    float GetRandomWidth()
+    {
+        return Random.Range(
+            minPlatformWidth,
+            maxPlatformWidth
+        );
+    }
+
+    float GetRandomGap()
+    {
+        float theoreticalMaxHeight =
+            jumpVelocity * jumpVelocity /
+            (2f * gravity);
+
+        float safeMaximum = Mathf.Min(
+            maxVerticalGap,
+            theoreticalMaxHeight * 0.75f
+        );
+
+        float safeMinimum = Mathf.Min(
+            minVerticalGap,
+            safeMaximum
+        );
+
+        return Random.Range(safeMinimum, safeMaximum);
+    }
+
     
-float CalculateHorizontalReach(float verticalGap)
-{
-    float discriminant =
-        jumpVelocity * jumpVelocity -
-        2f * gravity * verticalGap;
-
-    if (discriminant <= 0f)
-        return 0f;
-
-    // Use the descending crossing time.
-    float landingTime =
-        (jumpVelocity + Mathf.Sqrt(discriminant))
-        / gravity;
-
-    return horizontalSpeed * landingTime;
-}
-
-
- 
 
     GameObject CreateRectangle(
         string objectName,
@@ -316,32 +425,5 @@ float CalculateHorizontalReach(float verticalGap)
         }
 
         return obj;
-    }
-
-  
-
-    void CleanupOldPlatforms()
-    {
-        float minimumY =
-            player.position.y - cleanupBelow;
-
-        for (int i = spawnedPlatforms.Count - 1;
-             i >= 0;
-             i--)
-        {
-            GameObject platform = spawnedPlatforms[i];
-
-            if (platform == null)
-            {
-                spawnedPlatforms.RemoveAt(i);
-                continue;
-            }
-
-            if (platform.transform.position.y < minimumY)
-            {
-                Destroy(platform);
-                spawnedPlatforms.RemoveAt(i);
-            }
-        }
     }
 }
