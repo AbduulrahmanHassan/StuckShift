@@ -236,7 +236,7 @@ public class PlatformRowGenerator : MonoBehaviour
                     rowIndex,
                     floorIndex,
                     yPosition,
-                    startingZone,
+                    GetZoneForFloor(floorIndex),
                     random,
                     difficulty
                 );
@@ -404,7 +404,7 @@ public class PlatformRowGenerator : MonoBehaviour
                 rowIndex,
                 new Vector2(x, yPosition),
                 width,
-                startingZone,
+                GetZoneForFloor(floorIndex),
                 PlatformVariant.Normal
             )
         };
@@ -672,6 +672,48 @@ public class PlatformRowGenerator : MonoBehaviour
         {
             generatedRows.Clear();
         }
+    }
+
+    private PlatformZone GetZoneForFloor(int floorIndex)
+    {
+        PlatformZone[] zones =
+        {
+            PlatformZone.Clean,
+            PlatformZone.Soda,
+            PlatformZone.Coffee,
+            PlatformZone.Dust,
+            PlatformZone.Hair,
+            PlatformZone.Crumbs
+        };
+
+        int zoneFloor = Mathf.Max(
+            0,
+            floorIndex - settings.tutorialFloorCount
+        );
+
+        int zoneIndex = zoneFloor / settings.floorsPerZone;
+
+        // First six zones follow the original order.
+        if (zoneIndex < zones.Length)
+            return zones[zoneIndex];
+
+        // Randomize the order after the first complete cycle.
+        int randomCycle = zoneIndex - zones.Length;
+        int seed = settings.fixedSeed + randomCycle * 7919;
+
+        System.Random zoneRandom = new System.Random(seed);
+
+        // shuffle.
+        for (int i = zones.Length - 1; i > 0; i--)
+        {
+            int j = zoneRandom.Next(0, i + 1);
+
+            PlatformZone temp = zones[i];
+            zones[i] = zones[j];
+            zones[j] = temp;
+        }
+
+        return zones[(zoneIndex - zones.Length) % zones.Length];
     }
 
     private void OnDrawGizmosSelected()
