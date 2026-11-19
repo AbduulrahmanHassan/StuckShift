@@ -33,8 +33,8 @@ Dev 1          -->  wires everything into one climb scene
 | ----- | ----------------------------------------- | -------------- |
 | Dev 1 | Architecture, master scene, glue          | eslam بل عافية |
 | Dev 2 | Player movement (Icy Tower)               | bodo           |
-| Dev 3 | Platform generator (seed)                 |                |
-| Dev 4 | Rising floor, Shift gamble, loosen beat   |                |
+| Dev 3 | Platform generator (seed)                 | Maro               |
+| Dev 4 | Rising floor, Shift gamble, loosen beat   | blonde           |
 | Dev 5 | Five zones + shrink curve                 |                |
 | Dev 6 | UI, score, death, local best, feel wiring | Lawednii       |
 | Art 1 | Environment / shaft                       |                |
