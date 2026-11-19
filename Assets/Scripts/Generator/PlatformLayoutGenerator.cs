@@ -1,5 +1,4 @@
 
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -7,9 +6,7 @@ public class PlatformLayoutGenerator
 {
     private readonly GeneratorSettings settings;
 
-    public PlatformLayoutGenerator(
-        GeneratorSettings settings
-    )
+    public PlatformLayoutGenerator(GeneratorSettings settings)
     {
         this.settings = settings;
     }
@@ -19,7 +16,8 @@ public class PlatformLayoutGenerator
         int floorIndex,
         float yPosition,
         PlatformZone zone,
-        System.Random random
+        System.Random random,
+        float difficulty = 0f
     )
     {
         List<PlatformData> result =
@@ -28,25 +26,38 @@ public class PlatformLayoutGenerator
         if (settings == null || random == null)
             return result;
 
-        float worldWidth = settings.worldWidth;
+        difficulty = Mathf.Clamp01(difficulty);
 
+        float worldWidth = settings.worldWidth;
         float halfWorldWidth = worldWidth / 2f;
 
-        float minWidth = settings.minPlatformWidth;
+        // Progressively narrow platforms as difficulty increases.
 
-        float maxWidth = Mathf.Min(
-            settings.maxPlatformWidth,
-            worldWidth
+        float minWidth = Mathf.Lerp(
+            settings.minPlatformWidth,
+            settings.minPlatformWidthAtMaxDifficulty,
+            difficulty
         );
 
-        // Decide how many platforms this row has.
+        float maxWidth = Mathf.Lerp(
+            settings.maxPlatformWidth,
+            settings.maxPlatformWidthAtMaxDifficulty,
+            difficulty
+        );
+
+        minWidth = Mathf.Clamp(minWidth, 0.1f, worldWidth);
+        maxWidth = Mathf.Clamp(
+            maxWidth,
+            minWidth,
+            worldWidth
+        );
 
         int platformCount = random.Next(
             settings.minPlatformsPerRow,
             settings.maxPlatformsPerRow + 1
         );
 
-        // One-platform row.
+        // ONE-PLATFORM ROW
 
         if (platformCount == 1)
         {
@@ -56,17 +67,10 @@ public class PlatformLayoutGenerator
                 maxWidth
             );
 
-            float minX =
-                -halfWorldWidth + width / 2f;
+            float minX = -halfWorldWidth + width / 2f;
+            float maxX = halfWorldWidth - width / 2f;
 
-            float maxX =
-                halfWorldWidth - width / 2f;
-
-            float x = RandomRange(
-                random,
-                minX,
-                maxX
-            );
+            float x = RandomRange(random, minX, maxX);
 
             result.Add(
                 CreatePlatformData(
@@ -82,47 +86,27 @@ public class PlatformLayoutGenerator
             return result;
         }
 
-        // Two-platform row.
+        // TWO-PLATFORM ROW
 
-        float holeWidth = settings.minimumHoleWidth;
+        float holeWidth =
+            settings.minimumHoleWidth +
+            settings.additionalHoleWidthAtMaxDifficulty *
+            difficulty;
 
-        float availableWidth =
-            worldWidth - holeWidth;
+        float availableWidth = worldWidth - holeWidth;
 
         if (availableWidth < minWidth * 2f)
         {
-            Debug.LogWarning(
-                "Not enough horizontal space for two platforms. " +
-                "Generating one platform instead."
-            );
-
-            float width = RandomRange(
+            return GenerateSinglePlatformRow(
+                rowIndex,
+                floorIndex,
+                yPosition,
+                zone,
                 random,
                 minWidth,
                 maxWidth
             );
-
-            float x = RandomRange(
-                random,
-                -halfWorldWidth + width / 2f,
-                halfWorldWidth - width / 2f
-            );
-
-            result.Add(
-                CreatePlatformData(
-                    floorIndex,
-                    rowIndex,
-                    x,
-                    yPosition,
-                    width,
-                    zone
-                )
-            );
-
-            return result;
         }
-
-        // Choose widths while guaranteeing room for the hole.
 
         float maxIndividualWidth = Mathf.Min(
             maxWidth,
@@ -141,8 +125,6 @@ public class PlatformLayoutGenerator
             maxIndividualWidth
         );
 
-        // Choose the hole size.
-
         float maxHoleWidth =
             worldWidth - widthA - widthB;
 
@@ -152,12 +134,8 @@ public class PlatformLayoutGenerator
             maxHoleWidth
         );
 
-        // Calculate the complete layout width.
-
         float totalWidth =
             widthA + actualHoleWidth + widthB;
-
-        // Randomize the group position inside the walls.
 
         float minGroupCenter =
             -halfWorldWidth + totalWidth / 2f;
@@ -173,8 +151,6 @@ public class PlatformLayoutGenerator
 
         float groupLeft =
             groupCenter - totalWidth / 2f;
-
-        // Calculate exact platform centers.
 
         float platformAX =
             groupLeft + widthA / 2f;
@@ -206,6 +182,43 @@ public class PlatformLayoutGenerator
         );
 
         return result;
+    }
+
+    private List<PlatformData> GenerateSinglePlatformRow(
+        int rowIndex,
+        int floorIndex,
+        float yPosition,
+        PlatformZone zone,
+        System.Random random,
+        float minWidth,
+        float maxWidth
+    )
+    {
+        float width = RandomRange(
+            random,
+            minWidth,
+            maxWidth
+        );
+
+        float halfWorldWidth = settings.worldWidth / 2f;
+
+        float x = RandomRange(
+            random,
+            -halfWorldWidth + width / 2f,
+            halfWorldWidth - width / 2f
+        );
+
+        return new List<PlatformData>
+        {
+            CreatePlatformData(
+                floorIndex,
+                rowIndex,
+                x,
+                yPosition,
+                width,
+                zone
+            )
+        };
     }
 
     private PlatformData CreatePlatformData(

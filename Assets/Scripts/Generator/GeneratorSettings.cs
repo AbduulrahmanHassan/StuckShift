@@ -76,6 +76,22 @@ public class GeneratorSettings : ScriptableObject
     [Min(1)]
     public int floorsPerZone = 50;
 
+    [Header("DIFFICULTY PROGRESSION")]
+
+    public bool enableDifficultyProgression = true;
+
+    [Min(0.1f)]
+    public float maxDifficultyVerticalGap = 2.3f;
+
+    [Min(0.1f)]
+    public float minPlatformWidthAtMaxDifficulty = 1.2f;
+
+    [Min(0.1f)]
+    public float maxPlatformWidthAtMaxDifficulty = 2f;
+
+    [Min(0f)]
+    public float additionalHoleWidthAtMaxDifficulty = 0.8f;
+
 
     private void OnValidate()
     {
@@ -108,6 +124,26 @@ public class GeneratorSettings : ScriptableObject
         minimumHoleWidth = Mathf.Max(
             playerWidth,
             minimumHoleWidth
+        );
+
+        minPlatformWidthAtMaxDifficulty = Mathf.Max(
+            0.1f,
+            minPlatformWidthAtMaxDifficulty
+        );
+
+        maxPlatformWidthAtMaxDifficulty = Mathf.Max(
+            minPlatformWidthAtMaxDifficulty,
+            maxPlatformWidthAtMaxDifficulty
+        );
+
+        maxDifficultyVerticalGap = Mathf.Max(
+            minVerticalGap,
+            maxDifficultyVerticalGap
+        );
+
+        additionalHoleWidthAtMaxDifficulty = Mathf.Max(
+            0f,
+            additionalHoleWidthAtMaxDifficulty
         );
     }
 }

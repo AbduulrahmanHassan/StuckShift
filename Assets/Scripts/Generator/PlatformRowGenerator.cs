@@ -113,8 +113,7 @@ public class PlatformRowGenerator : MonoBehaviour
 
         previousRowLayout = new List<PlatformData>();
 
-        // Treat the manually placed starting platform
-        // as the first reachable platform.
+        // Treat the manually placed starting platform as the first reachable platform.
 
         previousRowLayout.Add(
             new PlatformData(
@@ -132,16 +131,18 @@ public class PlatformRowGenerator : MonoBehaviour
 
         float currentY = startingY;
 
-        for (int i = 0; i < initialRowCount; i++)
+       for (int i = 0; i < initialRowCount; i++)
         {
+            float difficulty = CalculateDifficulty(i);
+
             List<PlatformData> layout =
-                GenerateReachableRow(i, currentY);
+                GenerateReachableRow(i, currentY, difficulty);
 
             CreateRow(i, layout, currentY);
 
             previousRowLayout = layout;
 
-            currentY += RandomVerticalGap();
+            currentY += RandomVerticalGap(difficulty);
         }
 
         nextRowIndex = initialRowCount;
@@ -171,10 +172,14 @@ public class PlatformRowGenerator : MonoBehaviour
 
         while (nextRowY <= targetY)
         {
+            float difficulty =
+                CalculateDifficulty(nextRowIndex);
+
             List<PlatformData> layout =
                 GenerateReachableRow(
                     nextRowIndex,
-                    nextRowY
+                    nextRowY,
+                    difficulty
                 );
 
             CreateRow(
@@ -185,14 +190,15 @@ public class PlatformRowGenerator : MonoBehaviour
 
             previousRowLayout = layout;
 
-            nextRowY += RandomVerticalGap();
+            nextRowY += RandomVerticalGap(difficulty);
             nextRowIndex++;
         }
     }
 
     private List<PlatformData> GenerateReachableRow(
         int rowIndex,
-        float yPosition
+        float yPosition,
+        float difficulty
     )
     {
         int floorIndex = rowIndex;
@@ -207,7 +213,8 @@ public class PlatformRowGenerator : MonoBehaviour
                     floorIndex,
                     yPosition,
                     startingZone,
-                    random
+                    random,
+                    difficulty
                 );
 
             if (IsRowReachable(candidate))
@@ -375,30 +382,46 @@ public class PlatformRowGenerator : MonoBehaviour
         };
     }
 
-    private float RandomVerticalGap()
+    private float CalculateDifficulty(int floorIndex)
     {
-        float safeMaximumGap =
+        if (!settings.enableDifficultyProgression)
+            return 0f;
+
+        int tutorialFloors = settings.tutorialFloorCount;
+
+        int floorsPerZone = Mathf.Max(
+            1,
+            settings.floorsPerZone
+        );
+
+        float progress =
+            (floorIndex - tutorialFloors) /
+            (float)floorsPerZone;
+
+        return Mathf.Clamp01(progress);
+    }
+
+    private float RandomVerticalGap(float difficulty)
+    {
+        float configuredMaximum = Mathf.Lerp(
+            settings.maxVerticalGap,
+            settings.maxDifficultyVerticalGap,
+            difficulty
+        );
+
+        float safeMaximum =
             TheoreticalJumpHeight *
             verticalReachSafetyFactor;
 
         float maximumGap = Mathf.Min(
-            settings.maxVerticalGap,
-            safeMaximumGap
+            configuredMaximum,
+            safeMaximum
         );
 
         float minimumGap = Mathf.Min(
             settings.minVerticalGap,
             maximumGap
         );
-
-        if (maximumGap < settings.minVerticalGap)
-        {
-            Debug.LogWarning(
-                "Configured minimum vertical gap exceeds " +
-                "the safe jump height. It has been reduced.",
-                this
-            );
-        }
 
         if (maximumGap <= minimumGap)
             return maximumGap;

@@ -391,6 +391,11 @@ MonoBehaviour:
   player: {fileID: 883139399}
   startingY: 0
   startingZone: 0
+  startingPlatformCenterX: 0
+  startingPlatformWidth: 6
+  startingPlatformTopY: 0.1
+  verticalReachSafetyFactor: 0.6
+  horizontalReachSafetyFactor: 0.55
   platformParent: {fileID: 0}
 --- !u!4 &721516843
 Transform:
