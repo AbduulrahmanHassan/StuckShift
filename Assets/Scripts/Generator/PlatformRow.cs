@@ -32,13 +32,13 @@ public class PlatformRow
         }
     }
 
-    public void Clear()
+    public void Clear(PlatformObjectPool pool)
     {
         foreach (PlatformPrefab platform in platforms)
         {
             if (platform != null)
             {
-                Object.Destroy(platform.gameObject);
+                pool.Release(platform);
             }
         }
 

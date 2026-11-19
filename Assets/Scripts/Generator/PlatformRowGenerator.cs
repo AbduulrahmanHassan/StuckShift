@@ -11,7 +11,7 @@ public class PlatformRowGenerator : MonoBehaviour
     [Header("GENERATION")]
     [SerializeField, Min(1)] private int initialRowCount = 10;
     [SerializeField] private Transform player;
-    [SerializeField] private float startingY = 2f;
+    [SerializeField] private float startingY = 1.5f;
     [SerializeField] private PlatformZone startingZone = PlatformZone.Clean;
 
     [Header("STARTING PLATFORM")]
@@ -28,6 +28,9 @@ public class PlatformRowGenerator : MonoBehaviour
 
     [Header("HIERARCHY")]
     [SerializeField] private Transform platformParent;
+
+    [Header("OBJECT POOL")]
+    [SerializeField] private PlatformObjectPool platformPool;
 
     private readonly List<PlatformRow> generatedRows =
         new List<PlatformRow>();
@@ -163,6 +166,7 @@ public class PlatformRowGenerator : MonoBehaviour
             return;
 
         GenerateRowsAhead();
+        RecycleRowsBelow();
     }
 
     private void GenerateRowsAhead()
@@ -195,6 +199,26 @@ public class PlatformRowGenerator : MonoBehaviour
         }
     }
 
+    private void RecycleRowsBelow()
+    {
+        float recycleY =
+            player.position.y - settings.recycleBelowDistance;
+
+        for (int i = generatedRows.Count - 1; i >= 0; i--)
+        {
+            PlatformRow row = generatedRows[i];
+
+            if (row == null)
+                continue;
+
+            if (row.yPosition < recycleY)
+            {
+                row.Clear(platformPool);
+                generatedRows.RemoveAt(i);
+            }
+        }
+    }
+
     private List<PlatformData> GenerateReachableRow(
         int rowIndex,
         float yPosition,
@@ -219,7 +243,11 @@ public class PlatformRowGenerator : MonoBehaviour
 
             if (IsRowReachable(candidate))
                 return candidate;
+            
+            
+            
         }
+        
 
         Debug.LogWarning(
             $"Could not generate a random reachable layout " +
@@ -468,10 +496,13 @@ public class PlatformRowGenerator : MonoBehaviour
                 continue;
             }
 
-            PlatformPrefab instance = Instantiate(
+            PlatformPrefab instance = platformPool.Get(
                 prefab,
                 platformParent
             );
+
+            if (instance == null)
+                continue;
 
             instance.Initialize(data);
 
@@ -536,6 +567,16 @@ public class PlatformRowGenerator : MonoBehaviour
         {
             Debug.LogError(
                 "Player Transform is not assigned.",
+                this
+            );
+
+            return false;
+        }
+
+        if (platformPool == null)
+        {
+            Debug.LogError(
+                "Platform Object Pool is not assigned.",
                 this
             );
 
@@ -611,7 +652,10 @@ public class PlatformRowGenerator : MonoBehaviour
     {
         foreach (PlatformRow row in generatedRows)
         {
-            row.Clear();
+            if (row != null)
+            {
+                row.Clear(platformPool);
+            }
         }
 
         generatedRows.Clear();

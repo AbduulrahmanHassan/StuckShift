@@ -389,7 +389,7 @@ MonoBehaviour:
   platformLibrary: {fileID: 11400000, guid: 676055284c6ed084c87dd5d241ee036c, type: 2}
   initialRowCount: 10
   player: {fileID: 883139399}
-  startingY: 0
+  startingY: 1.5
   startingZone: 0
   startingPlatformCenterX: 0
   startingPlatformWidth: 6
@@ -397,6 +397,7 @@ MonoBehaviour:
   verticalReachSafetyFactor: 0.6
   horizontalReachSafetyFactor: 0.55
   platformParent: {fileID: 0}
+  platformPool: {fileID: 1475764122}
 --- !u!4 &721516843
 Transform:
   m_ObjectHideFlags: 0
@@ -662,6 +663,50 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: d92bc84723d88c94f85a653bcb0bee8d, type: 3}
+--- !u!1 &1475764121
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1475764123}
+  - component: {fileID: 1475764122}
+  m_Layer: 0
+  m_Name: PlatformObjectPool
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1475764122
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1475764121}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bb1d77e298628945bbd0649f617a3f0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformObjectPool
+--- !u!4 &1475764123
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1475764121}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.96152, y: 34.74354, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1885784375
 GameObject:
   m_ObjectHideFlags: 0
@@ -787,3 +832,4 @@ SceneRoots:
   - {fileID: 1450760788}
   - {fileID: 721516843}
   - {fileID: 1969142718}
+  - {fileID: 1475764123}
