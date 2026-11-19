@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee170e9b6d4a4636af199f7d9c655347, type: 3}
+  m_Name: MovementSettings
+  m_EditorClassIdentifier: StuckShift.Data.MovementSettings
+  PlayfieldWidth: 10
+  KeyWidthFraction: 0.2
+  KeyHeightFraction: 0.12
+  Acceleration: 28
+  Deceleration: 36
+  ReverseBleed: 48
+  TopSpeed: 9
+  MinJumpSpeed: 6.5
+  MaxJumpSpeed: 16
+  Gravity: 38
+  FallGravityMult: 1.35
+  AirSteerAcceleration: 18
+  JumpBuffer: 0.1
+  CoyoteTime: 0.12
+  LandSquashDuration: 0.08
+  LandSquashAmount: 0.18
