@@ -663,7 +663,15 @@ public class PlatformRowGenerator : MonoBehaviour
 
     private void OnDestroy()
     {
-        ClearGeneratedRows();
+        // The pool may already have been destroyed during scene cleanup.
+        if (platformPool != null)
+        {
+            ClearGeneratedRows();
+        }
+        else
+        {
+            generatedRows.Clear();
+        }
     }
 
     private void OnDrawGizmosSelected()
