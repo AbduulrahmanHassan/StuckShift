@@ -1,51 +1,48 @@
 
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 
 public class PlatformRowGenerator : MonoBehaviour
 {
     [Header("ASSETS")]
-
-    [SerializeField]
-    private GeneratorSettings settings;
-
-    [SerializeField]
-    private PlatformLibrary platformLibrary;
-
+    [SerializeField] private GeneratorSettings settings;
+    [SerializeField] private PlatformLibrary platformLibrary;
 
     [Header("GENERATION")]
+    [SerializeField, Min(1)] private int initialRowCount = 10;
+    [SerializeField] private Transform player;
+    [SerializeField] private float startingY = 2f;
+    [SerializeField] private PlatformZone startingZone = PlatformZone.Clean;
 
-    [SerializeField, Min(1)]
-    private int initialRowCount = 10;
+    [Header("STARTING PLATFORM")]
+    [SerializeField] private float startingPlatformCenterX = 0f;
+    [SerializeField, Min(0.1f)] private float startingPlatformWidth = 6f;
+    [SerializeField] private float startingPlatformTopY = 0.1f;
 
-    [SerializeField]
-    private Transform player;
+    [Header("REACHABILITY")]
+    [SerializeField, Range(0.1f, 1f)]
+    private float verticalReachSafetyFactor = 0.8f;
 
-    [SerializeField]
-    private float startingY = 0f;
-
-    [SerializeField]
-    private PlatformZone startingZone = PlatformZone.Clean;
-
+    [SerializeField, Range(0.1f, 1f)]
+    private float horizontalReachSafetyFactor = 0.8f;
 
     [Header("HIERARCHY")]
-
-    [SerializeField]
-    private Transform platformParent;
-
+    [SerializeField] private Transform platformParent;
 
     private readonly List<PlatformRow> generatedRows =
         new List<PlatformRow>();
 
-    private PlatformLayoutGenerator layoutGenerator;
+    private List<PlatformData> previousRowLayout =
+        new List<PlatformData>();
 
+    private PlatformLayoutGenerator layoutGenerator;
     private System.Random random;
 
+    private PlayerTestController playerController;
+    private Rigidbody2D playerBody;
+
     private int nextRowIndex;
-
     private float nextRowY;
-
     private bool isInitialized;
 
     public IReadOnlyList<PlatformRow> GeneratedRows =>
@@ -53,53 +50,111 @@ public class PlatformRowGenerator : MonoBehaviour
 
     public int LastUsedSeed { get; private set; }
 
+    private float EffectiveGravity
+    {
+        get
+        {
+            if (playerBody == null)
+                return 0f;
+
+            return Mathf.Abs(Physics2D.gravity.y) *
+                   playerBody.gravityScale;
+        }
+    }
+
+    private float JumpVelocity
+    {
+        get
+        {
+            return playerController != null
+                ? playerController.jumpVelocity
+                : 0f;
+        }
+    }
+
+    private float HorizontalSpeed
+    {
+        get
+        {
+            return playerController != null
+                ? Mathf.Abs(playerController.moveSpeed)
+                : 0f;
+        }
+    }
+
+    private float TheoreticalJumpHeight
+    {
+        get
+        {
+            float gravity = EffectiveGravity;
+
+            if (gravity <= 0f)
+                return 0f;
+
+            return (JumpVelocity * JumpVelocity) /
+                   (2f * gravity);
+        }
+    }
 
     private void Start()
     {
         GenerateInitialRows();
     }
 
-
-   
     public void GenerateInitialRows()
     {
         if (!ValidateReferences())
             return;
 
         ClearGeneratedRows();
-
         InitializeRandom();
 
-        layoutGenerator = new PlatformLayoutGenerator(
-            settings
+        layoutGenerator = new PlatformLayoutGenerator(settings);
+
+        previousRowLayout = new List<PlatformData>();
+
+        // Treat the manually placed starting platform
+        // as the first reachable platform.
+
+        previousRowLayout.Add(
+            new PlatformData(
+                -1,
+                -1,
+                new Vector2(
+                    startingPlatformCenterX,
+                    startingPlatformTopY
+                ),
+                startingPlatformWidth,
+                startingZone,
+                PlatformVariant.Normal
+            )
         );
 
         float currentY = startingY;
 
         for (int i = 0; i < initialRowCount; i++)
         {
-            GenerateRow(i, currentY);
+            List<PlatformData> layout =
+                GenerateReachableRow(i, currentY);
 
-            float verticalGap = RandomRange(
-                settings.minVerticalGap,
-                settings.maxVerticalGap
-            );
+            CreateRow(i, layout, currentY);
 
-            currentY += verticalGap;
+            previousRowLayout = layout;
+
+            currentY += RandomVerticalGap();
         }
 
-        // Remember where the next row belongs.
         nextRowIndex = initialRowCount;
         nextRowY = currentY;
 
         isInitialized = true;
 
         Debug.Log(
-            $"Generated initial rows. Seed: {LastUsedSeed}",
+            $"Generated initial rows. Seed: {LastUsedSeed}. " +
+            $"Theoretical jump height: {TheoreticalJumpHeight:F2}",
             this
         );
     }
-
 
     private void Update()
     {
@@ -109,54 +164,257 @@ public class PlatformRowGenerator : MonoBehaviour
         GenerateRowsAhead();
     }
 
-
     private void GenerateRowsAhead()
     {
         float targetY =
             player.position.y + settings.spawnAheadDistance;
 
-        // Continue generating until we have enough platforms above the player.
-
         while (nextRowY <= targetY)
         {
-            GenerateRow(
+            List<PlatformData> layout =
+                GenerateReachableRow(
+                    nextRowIndex,
+                    nextRowY
+                );
+
+            CreateRow(
                 nextRowIndex,
+                layout,
                 nextRowY
             );
 
-            float verticalGap = RandomRange(
-                settings.minVerticalGap,
-                settings.maxVerticalGap
-            );
+            previousRowLayout = layout;
 
-            nextRowY += verticalGap;
-
+            nextRowY += RandomVerticalGap();
             nextRowIndex++;
         }
     }
 
-
-
-
-    private void GenerateRow(
+    private List<PlatformData> GenerateReachableRow(
         int rowIndex,
         float yPosition
     )
     {
         int floorIndex = rowIndex;
 
-        List<PlatformData> layout =
-            layoutGenerator.GenerateRow(
-                rowIndex,
-                floorIndex,
-                yPosition,
-                startingZone,
-                random
-            );
+        for (int attempt = 0;
+             attempt < settings.maxGenerationAttempts;
+             attempt++)
+        {
+            List<PlatformData> candidate =
+                layoutGenerator.GenerateRow(
+                    rowIndex,
+                    floorIndex,
+                    yPosition,
+                    startingZone,
+                    random
+                );
 
-        PlatformRow row = new PlatformRow(
+            if (IsRowReachable(candidate))
+                return candidate;
+        }
+
+        Debug.LogWarning(
+            $"Could not generate a random reachable layout " +
+            $"for row {rowIndex}. Using a safe fallback.",
+            this
+        );
+
+        return CreateFallbackLayout(
             rowIndex,
             floorIndex,
+            yPosition
+        );
+    }
+
+    private bool IsRowReachable(
+        List<PlatformData> candidate
+    )
+    {
+        if (candidate == null || candidate.Count == 0)
+            return false;
+
+        if (previousRowLayout == null ||
+            previousRowLayout.Count == 0)
+            return false;
+
+        // Every platform in the new row must be reachable
+        // from at least one platform in the previous row.
+
+        foreach (PlatformData target in candidate)
+        {
+            bool hasReachableSource = false;
+
+            foreach (PlatformData source in previousRowLayout)
+            {
+                if (CanReachPlatform(source, target))
+                {
+                    hasReachableSource = true;
+                    break;
+                }
+            }
+
+            if (!hasReachableSource)
+                return false;
+        }
+
+        return true;
+    }
+
+    private bool CanReachPlatform(
+        PlatformData source,
+        PlatformData target
+    )
+    {
+        float gravity = EffectiveGravity;
+        float jumpVelocity = JumpVelocity;
+        float horizontalSpeed = HorizontalSpeed;
+
+        if (gravity <= 0f ||
+            jumpVelocity <= 0f ||
+            horizontalSpeed <= 0f)
+            return false;
+
+        float verticalDistance =
+            target.position.y - source.position.y;
+
+        // This generator creates ascending rows.
+        if (verticalDistance <= 0f)
+            return false;
+
+        // Solve the projectile motion equation:
+        // vy(t) = jumpVelocity - gravity * t
+        // y(t) = jumpVelocity*t - 0.5*gravity*t^2
+
+        float discriminant =
+            jumpVelocity * jumpVelocity -
+            2f * gravity * verticalDistance;
+
+        if (discriminant < 0f)
+            return false;
+
+        // The descending solution is the landing time.
+        float landingTime =
+            (jumpVelocity + Mathf.Sqrt(discriminant)) /
+            gravity;
+
+        float maximumHorizontalTravel =
+            horizontalSpeed *
+            landingTime *
+            horizontalReachSafetyFactor;
+
+        float sourceLeft =
+            source.position.x - source.width / 2f;
+
+        float sourceRight =
+            source.position.x + source.width / 2f;
+
+        float targetLeft =
+            target.position.x - target.width / 2f;
+
+        float targetRight =
+            target.position.x + target.width / 2f;
+
+        float horizontalEdgeGap = 0f;
+
+        if (targetLeft > sourceRight)
+        {
+            horizontalEdgeGap =
+                targetLeft - sourceRight;
+        }
+        else if (sourceLeft > targetRight)
+        {
+            horizontalEdgeGap =
+                sourceLeft - targetRight;
+        }
+
+        // Reserve some horizontal distance for
+        // the player's collider and imperfect landings.
+        float safeHorizontalTravel =
+            maximumHorizontalTravel -
+            settings.playerWidth * 0.5f;
+
+        return horizontalEdgeGap <=
+               Mathf.Max(0f, safeHorizontalTravel);
+    }
+
+    private List<PlatformData> CreateFallbackLayout(
+        int rowIndex,
+        int floorIndex,
+        float yPosition
+    )
+    {
+        PlatformData source = previousRowLayout[0];
+
+        float width = Mathf.Clamp(
+            source.width,
+            settings.minPlatformWidth,
+            settings.maxPlatformWidth
+        );
+
+        width = Mathf.Min(width, settings.worldWidth);
+
+        float halfWorldWidth = settings.worldWidth / 2f;
+
+        float x = Mathf.Clamp(
+            source.position.x,
+            -halfWorldWidth + width / 2f,
+            halfWorldWidth - width / 2f
+        );
+
+        return new List<PlatformData>
+        {
+            new PlatformData(
+                floorIndex,
+                rowIndex,
+                new Vector2(x, yPosition),
+                width,
+                startingZone,
+                PlatformVariant.Normal
+            )
+        };
+    }
+
+    private float RandomVerticalGap()
+    {
+        float safeMaximumGap =
+            TheoreticalJumpHeight *
+            verticalReachSafetyFactor;
+
+        float maximumGap = Mathf.Min(
+            settings.maxVerticalGap,
+            safeMaximumGap
+        );
+
+        float minimumGap = Mathf.Min(
+            settings.minVerticalGap,
+            maximumGap
+        );
+
+        if (maximumGap < settings.minVerticalGap)
+        {
+            Debug.LogWarning(
+                "Configured minimum vertical gap exceeds " +
+                "the safe jump height. It has been reduced.",
+                this
+            );
+        }
+
+        if (maximumGap <= minimumGap)
+            return maximumGap;
+
+        return RandomRange(minimumGap, maximumGap);
+    }
+
+    private void CreateRow(
+        int rowIndex,
+        List<PlatformData> layout,
+        float yPosition
+    )
+    {
+        PlatformRow row = new PlatformRow(
+            rowIndex,
+            rowIndex,
             yPosition
         );
 
@@ -203,7 +461,6 @@ public class PlatformRowGenerator : MonoBehaviour
         generatedRows.Add(row);
     }
 
-
     private void InitializeRandom()
     {
         if (settings.useFixedSeed)
@@ -221,7 +478,6 @@ public class PlatformRowGenerator : MonoBehaviour
         random = new System.Random(LastUsedSeed);
     }
 
-
     private float RandomRange(float min, float max)
     {
         if (max <= min)
@@ -230,7 +486,6 @@ public class PlatformRowGenerator : MonoBehaviour
         return min + (float)random.NextDouble() *
             (max - min);
     }
-
 
     private bool ValidateReferences()
     {
@@ -254,6 +509,31 @@ public class PlatformRowGenerator : MonoBehaviour
             return false;
         }
 
+        if (player == null)
+        {
+            Debug.LogError(
+                "Player Transform is not assigned.",
+                this
+            );
+
+            return false;
+        }
+
+        playerBody = player.GetComponent<Rigidbody2D>();
+        playerController =
+            player.GetComponent<PlayerTestController>();
+
+        if (playerBody == null || playerController == null)
+        {
+            Debug.LogError(
+                "Player must have Rigidbody2D and " +
+                "PlayerTestController components.",
+                this
+            );
+
+            return false;
+        }
+
         if (settings.worldWidth <= 0f ||
             settings.minPlatformWidth <= 0f ||
             settings.minPlatformWidth > settings.worldWidth)
@@ -266,14 +546,43 @@ public class PlatformRowGenerator : MonoBehaviour
             return false;
         }
 
-        if (platformParent == null)
+        if (settings.maxGenerationAttempts < 1)
         {
-            platformParent = transform;
+            Debug.LogError(
+                "Max Generation Attempts must be at least 1.",
+                this
+            );
+
+            return false;
         }
+
+        if (EffectiveGravity <= 0f ||
+            JumpVelocity <= 0f ||
+            HorizontalSpeed <= 0f)
+        {
+            Debug.LogError(
+                "Invalid player jump physics values.",
+                this
+            );
+
+            return false;
+        }
+
+        if (startingPlatformWidth <= 0f)
+        {
+            Debug.LogError(
+                "Starting Platform Width must be positive.",
+                this
+            );
+
+            return false;
+        }
+
+        if (platformParent == null)
+            platformParent = transform;
 
         return true;
     }
-
 
     private void ClearGeneratedRows()
     {
@@ -285,12 +594,10 @@ public class PlatformRowGenerator : MonoBehaviour
         generatedRows.Clear();
     }
 
-
     private void OnDestroy()
     {
         ClearGeneratedRows();
     }
-
 
     private void OnDrawGizmosSelected()
     {
