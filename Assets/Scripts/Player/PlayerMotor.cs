@@ -31,6 +31,8 @@ namespace StuckShift.Player
 
         public ZoneMovementModifiers Mods { get; } = new();
         public Vector2 Velocity => _velocity;
+
+        public MovementSettings Settings => settings;
         public bool IsGrounded => _grounded;
         public bool IsMovementEnabled
         {

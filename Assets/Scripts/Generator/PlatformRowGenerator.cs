@@ -1,6 +1,7 @@
 
 using System.Collections.Generic;
 using UnityEngine;
+using StuckShift.Player;
 
 public class PlatformRowGenerator : MonoBehaviour
 {
@@ -41,8 +42,7 @@ public class PlatformRowGenerator : MonoBehaviour
     private PlatformLayoutGenerator layoutGenerator;
     private System.Random random;
 
-    private PlayerTestController playerController;
-    private Rigidbody2D playerBody;
+    private PlayerMotor playerMotor;
 
     private int nextRowIndex;
     private float nextRowY;
@@ -53,52 +53,31 @@ public class PlatformRowGenerator : MonoBehaviour
 
     public int LastUsedSeed { get; private set; }
 
-    private float EffectiveGravity
+    private StuckShift.Data.MovementSettings MovementSettings =>
+    playerMotor != null ? playerMotor.Settings : null;
+
+    private float EffectiveGravity =>
+        MovementSettings != null ? MovementSettings.Gravity : 0f;
+
+    private float JumpVelocity =>
+        MovementSettings != null ? MovementSettings.MaxJumpSpeed : 0f;
+
+    private float HorizontalSpeed =>
+        MovementSettings != null ? MovementSettings.TopSpeed : 0f;
+
+    private float MinimumJumpHeight
     {
         get
         {
-            if (playerBody == null)
+            if (MovementSettings == null || EffectiveGravity <= 0f)
                 return 0f;
 
-            return Mathf.Abs(Physics2D.gravity.y) *
-                   playerBody.gravityScale;
+            float minimumJumpSpeed = MovementSettings.MinJumpSpeed;
+
+            return (minimumJumpSpeed * minimumJumpSpeed) /
+                (2f * EffectiveGravity);
         }
     }
-
-    private float JumpVelocity
-    {
-        get
-        {
-            return playerController != null
-                ? playerController.jumpVelocity
-                : 0f;
-        }
-    }
-
-    private float HorizontalSpeed
-    {
-        get
-        {
-            return playerController != null
-                ? Mathf.Abs(playerController.moveSpeed)
-                : 0f;
-        }
-    }
-
-    private float TheoreticalJumpHeight
-    {
-        get
-        {
-            float gravity = EffectiveGravity;
-
-            if (gravity <= 0f)
-                return 0f;
-
-            return (JumpVelocity * JumpVelocity) /
-                   (2f * gravity);
-        }
-    }
-
     private void Start()
     {
         GenerateInitialRows();
@@ -155,7 +134,7 @@ public class PlatformRowGenerator : MonoBehaviour
 
         Debug.Log(
             $"Generated initial rows. Seed: {LastUsedSeed}. " +
-            $"Theoretical jump height: {TheoreticalJumpHeight:F2}",
+            $"Minimum jump height: {MinimumJumpHeight:F2}",
             this
         );
     }
@@ -321,17 +300,27 @@ public class PlatformRowGenerator : MonoBehaviour
         // vy(t) = jumpVelocity - gravity * t
         // y(t) = jumpVelocity*t - 0.5*gravity*t^2
 
-        float discriminant =
-            jumpVelocity * jumpVelocity -
-            2f * gravity * verticalDistance;
+        float apexHeight =
+        (jumpVelocity * jumpVelocity) /
+        (2f * gravity);
 
-        if (discriminant < 0f)
+        if (verticalDistance > apexHeight)
             return false;
 
-        // The descending solution is the landing time.
+        float fallGravity =
+            gravity * MovementSettings.FallGravityMult;
+
+        float timeToApex =
+            jumpVelocity / gravity;
+
+        float timeFromApexToLanding =
+            Mathf.Sqrt(
+                2f * (apexHeight - verticalDistance) /
+                fallGravity
+            );
+
         float landingTime =
-            (jumpVelocity + Mathf.Sqrt(discriminant)) /
-            gravity;
+            timeToApex + timeFromApexToLanding;
 
         float maximumHorizontalTravel =
             horizontalSpeed *
@@ -363,11 +352,8 @@ public class PlatformRowGenerator : MonoBehaviour
                 sourceLeft - targetRight;
         }
 
-        // Reserve some horizontal distance for
-        // the player's collider and imperfect landings.
         float safeHorizontalTravel =
-            maximumHorizontalTravel -
-            settings.playerWidth * 0.5f;
+            maximumHorizontalTravel - MovementSettings.KeyWidth * 0.5f;
 
         return horizontalEdgeGap <=
                Mathf.Max(0f, safeHorizontalTravel);
@@ -438,7 +424,7 @@ public class PlatformRowGenerator : MonoBehaviour
         );
 
         float safeMaximum =
-            TheoreticalJumpHeight *
+            MinimumJumpHeight *
             verticalReachSafetyFactor;
 
         float maximumGap = Mathf.Min(
@@ -583,15 +569,22 @@ public class PlatformRowGenerator : MonoBehaviour
             return false;
         }
 
-        playerBody = player.GetComponent<Rigidbody2D>();
-        playerController =
-            player.GetComponent<PlayerTestController>();
+        playerMotor = player.GetComponent<PlayerMotor>();
 
-        if (playerBody == null || playerController == null)
+        if (playerMotor == null)
         {
             Debug.LogError(
-                "Player must have Rigidbody2D and " +
-                "PlayerTestController components.",
+                "Player must have a PlayerMotor component.",
+                this
+            );
+
+            return false;
+        }
+
+        if (MovementSettings == null)
+        {
+            Debug.LogError(
+                "PlayerMotor must have MovementSettings assigned.",
                 this
             );
 
