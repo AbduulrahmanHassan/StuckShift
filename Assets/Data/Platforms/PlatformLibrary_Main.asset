@@ -20,28 +20,28 @@ MonoBehaviour:
     - {fileID: 3688633143549689218, guid: d92bc84723d88c94f85a653bcb0bee8d, type: 3}
   - zone: 1
     normalPrefabs:
-    - {fileID: 3688633143549689218, guid: d92bc84723d88c94f85a653bcb0bee8d, type: 3}
+    - {fileID: 3688633143549689218, guid: b4f86ad07f5b6734c81a9e89a9ea9bd3, type: 3}
     sideLedgePrefabs:
-    - {fileID: 3688633143549689218, guid: d92bc84723d88c94f85a653bcb0bee8d, type: 3}
+    - {fileID: 3688633143549689218, guid: b4f86ad07f5b6734c81a9e89a9ea9bd3, type: 3}
   - zone: 2
     normalPrefabs:
-    - {fileID: 3688633143549689218, guid: d92bc84723d88c94f85a653bcb0bee8d, type: 3}
+    - {fileID: 3688633143549689218, guid: 6ddb606c7c079104bb8618dd3a819ff3, type: 3}
     sideLedgePrefabs:
-    - {fileID: 3688633143549689218, guid: d92bc84723d88c94f85a653bcb0bee8d, type: 3}
+    - {fileID: 3688633143549689218, guid: 6ddb606c7c079104bb8618dd3a819ff3, type: 3}
   - zone: 3
     normalPrefabs:
-    - {fileID: 3688633143549689218, guid: d92bc84723d88c94f85a653bcb0bee8d, type: 3}
+    - {fileID: 3688633143549689218, guid: 379459c4011fb8e418c5a813ee763233, type: 3}
     sideLedgePrefabs:
-    - {fileID: 3688633143549689218, guid: d92bc84723d88c94f85a653bcb0bee8d, type: 3}
+    - {fileID: 3688633143549689218, guid: 379459c4011fb8e418c5a813ee763233, type: 3}
   - zone: 4
     normalPrefabs:
-    - {fileID: 3688633143549689218, guid: d92bc84723d88c94f85a653bcb0bee8d, type: 3}
+    - {fileID: 3688633143549689218, guid: 1da4fa432a6633b41a51a2252f515afd, type: 3}
     sideLedgePrefabs:
-    - {fileID: 3688633143549689218, guid: d92bc84723d88c94f85a653bcb0bee8d, type: 3}
+    - {fileID: 3688633143549689218, guid: 1da4fa432a6633b41a51a2252f515afd, type: 3}
   - zone: 5
     normalPrefabs:
-    - {fileID: 3688633143549689218, guid: d92bc84723d88c94f85a653bcb0bee8d, type: 3}
+    - {fileID: 3688633143549689218, guid: b8bf671edb89b914e97d2588bb0643dd, type: 3}
     sideLedgePrefabs:
-    - {fileID: 3688633143549689218, guid: d92bc84723d88c94f85a653bcb0bee8d, type: 3}
+    - {fileID: 3688633143549689218, guid: b8bf671edb89b914e97d2588bb0643dd, type: 3}
   tutorialPrefabs:
   - {fileID: 3688633143549689218, guid: d92bc84723d88c94f85a653bcb0bee8d, type: 3}
