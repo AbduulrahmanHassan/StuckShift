@@ -1,5 +1,6 @@
 
 using UnityEngine;
+using StuckShift.Shared;
 
 [RequireComponent(typeof(SpriteRenderer))]
 [RequireComponent(typeof(BoxCollider2D))]
@@ -17,6 +18,7 @@ public class PlatformPrefab : MonoBehaviour
     [SerializeField] private BoxCollider2D platformCollider;
 
     [SerializeField] private PlatformEffector2D platformEffector;
+    [SerializeField] private PlatformFloorMarker floorMarker;
 
     public PlatformData CurrentData { get; private set; }
 
@@ -44,6 +46,9 @@ public class PlatformPrefab : MonoBehaviour
 
         if (platformEffector == null)
             platformEffector = GetComponent<PlatformEffector2D>();
+
+        if (floorMarker == null)
+            floorMarker = GetComponent<PlatformFloorMarker>();
     }
 
     private void ConfigureCollision()
@@ -77,6 +82,18 @@ public class PlatformPrefab : MonoBehaviour
 
         CurrentData = data;
         Width = data.width;
+
+        if (floorMarker != null)
+        {
+            floorMarker.FloorIndex = data.floorIndex;
+        }
+        else
+        {
+            Debug.LogError(
+                "PlatformPrefab is missing PlatformFloorMarker.",
+                this
+            );
+        }
 
         transform.position = new Vector3(
             data.position.x,

@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 5202424693762997871}
   - component: {fileID: 1411667402425524996}
   - component: {fileID: 3688633143549689218}
+  - component: {fileID: 7906786963728868092}
   m_Layer: 0
   m_Name: TEMP_Platform_Dust
   m_TagString: Untagged
@@ -175,3 +176,17 @@ MonoBehaviour:
   spriteRenderer: {fileID: 4577309422072731962}
   platformCollider: {fileID: 5202424693762997871}
   platformEffector: {fileID: 1411667402425524996}
+  floorMarker: {fileID: 7906786963728868092}
+--- !u!114 &7906786963728868092
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 707998768832215626}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7df526e34c24c8ebcfaed790d0b6b71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StuckShift.Shared.PlatformFloorMarker
+  floorIndex: 0
