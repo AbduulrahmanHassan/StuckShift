@@ -19,6 +19,12 @@ public enum PlatformVariant
     Tutorial
 }
 
+public enum PlatformRouteType
+{
+    Main,
+    Optional
+}
+
 public enum TutorialPrompt
 {
     None,
@@ -43,6 +49,7 @@ public class PlatformData
     [Header("CLASSIFICATION")]
     public PlatformZone zone;
     public PlatformVariant variant;
+    public PlatformRouteType routeType;
 
     [Header("TUTORIAL")]
     public TutorialPrompt tutorialPrompt;
@@ -54,6 +61,7 @@ public class PlatformData
         float width,
         PlatformZone zone,
         PlatformVariant variant,
+        PlatformRouteType routeType = PlatformRouteType.Main,
         TutorialPrompt tutorialPrompt = TutorialPrompt.None
     )
     {
@@ -63,6 +71,7 @@ public class PlatformData
         this.width = width;
         this.zone = zone;
         this.variant = variant;
+        this.routeType = routeType;
         this.tutorialPrompt = tutorialPrompt;
     }
 }

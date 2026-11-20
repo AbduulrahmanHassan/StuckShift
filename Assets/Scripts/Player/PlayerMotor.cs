@@ -6,14 +6,23 @@ namespace StuckShift.Player
 {
     /// <summary>
     /// Dev 2 — Icy Tower movement. Owns run/jump/land feel only.
+    ///
+    /// Setup: root object holds PlayerMotor + PlayerRunInput + BoxCollider2D (no sprite).
+    /// Put the SpriteRenderer on a child named "Visual" (or assign it) so squash never
+    /// changes the collider.
     /// </summary>
+    [DefaultExecutionOrder(0)]
     [RequireComponent(typeof(PlayerRunInput))]
     [RequireComponent(typeof(BoxCollider2D))]
     public sealed class PlayerMotor : MonoBehaviour
     {
+        const float GroundSkin = 0.05f;
+
         [SerializeField] MovementSettings settings;
         [SerializeField] LayerMask platformMask = ~0;
         [SerializeField] bool movementEnabled = true;
+        [Tooltip("Child that holds the sprite. Squashed on landing; collider is never touched.")]
+        [SerializeField] Transform visual;
 
         PlayerRunInput _input;
         BoxCollider2D _col;
@@ -26,7 +35,7 @@ namespace StuckShift.Player
         float _squatTimer;
         float _squashTimer;
         int _lastLandedFloor = -1;
-        readonly Collider2D[] _overlapHits = new Collider2D[12];
+        readonly Collider2D[] _overlapHits = new Collider2D[16];
         ContactFilter2D _platformFilter;
 
         public ZoneMovementModifiers Mods { get; } = new();
@@ -42,6 +51,7 @@ namespace StuckShift.Player
 
         public float KeyWidth => settings != null ? settings.KeyWidth : 2f;
         public float KeyHeight => settings != null ? settings.KeyHeight : 1.2f;
+        float FeetY => transform.position.y - KeyHeight * 0.5f;
 
         /// <summary>Dev 5 calls this (or writes Mods directly).</summary>
         public void ApplyZoneModifiers(float topSpeedMult, float accelMult, float takeoffDelay, float postLandSquat)
@@ -57,6 +67,11 @@ namespace StuckShift.Player
             settings = value;
             EnsureRefs();
             ApplyKeySize();
+        }
+
+        public void SetVisual(Transform value)
+        {
+            visual = value;
         }
 
         public void ResetMotor(Vector3 worldPosition, int startingFloor = 0)
@@ -94,13 +109,19 @@ namespace StuckShift.Player
         {
             if (_input == null) _input = GetComponent<PlayerRunInput>();
             if (_col == null) _col = GetComponent<BoxCollider2D>();
+            if (visual == null)
+            {
+                Transform found = transform.Find("Visual");
+                if (found != null) visual = found;
+            }
         }
 
         void ApplyKeySize()
         {
             if (settings == null) return;
             EnsureRefs();
-            // Collider in local space; transform scale sets world size.
+
+            // Root scale = world size of the key. Collider stays a fixed unit box.
             transform.localScale = new Vector3(KeyWidth, KeyHeight, 1f);
             if (_col != null)
             {
@@ -115,11 +136,13 @@ namespace StuckShift.Player
 
             float dt = Time.deltaTime;
 
+            // --- Jump buffer ---
             if (_input.JumpPressedThisFrame)
                 _jumpBufferTimer = settings.JumpBuffer;
             else
                 _jumpBufferTimer = Mathf.Max(0f, _jumpBufferTimer - dt);
 
+            // --- Horizontal ---
             if (_squatTimer > 0f)
             {
                 _squatTimer -= dt;
@@ -130,6 +153,7 @@ namespace StuckShift.Player
                 ApplyHorizontal(_input.MoveAxis, dt);
             }
 
+            // --- Takeoff ---
             if (_pendingTakeoff > 0f)
             {
                 _pendingTakeoff -= dt;
@@ -141,12 +165,16 @@ namespace StuckShift.Player
                 BeginJump();
             }
 
+            // --- Vertical + move ---
             ApplyGravity(dt);
+
+            float prevFeet = FeetY;
             Integrate(dt);
-            ResolveLanding();
+            ClampInsidePlayfield();
+            ResolveLanding(prevFeet);
+
             UpdateCoyote(dt);
             UpdateSquash(dt);
-            ClampInsidePlayfield();
         }
 
         bool CanJump() => _grounded || _coyoteTimer > 0f;
@@ -166,6 +194,7 @@ namespace StuckShift.Player
             {
                 _velocity.x = Mathf.MoveTowards(_velocity.x, 0f, settings.Deceleration * dt);
             }
+            // Airborne with no input: keep momentum (Icy Tower).
         }
 
         void BeginJump()
@@ -188,8 +217,15 @@ namespace StuckShift.Player
         {
             float top = Mathf.Max(0.01f, settings.TopSpeed * Mods.TopSpeedMult);
             float speedRatio = Mathf.Clamp01(Mathf.Abs(_velocity.x) / top);
-            _velocity.y = Mathf.Lerp(settings.MinJumpSpeed, settings.MaxJumpSpeed, speedRatio);
+
+            // Jump HEIGHT scales with run speed; convert to launch speed.
+            float height = Mathf.Lerp(settings.MinJumpHeight, settings.MaxJumpHeight, speedRatio);
+            _velocity.y = settings.JumpSpeedForHeight(height);
+
             _grounded = false;
+            _coyoteTimer = 0f;      // prevents a second (air) jump after delayed takeoff
+            _jumpBufferTimer = 0f;
+
             PlayerGameplayEvents.RaiseJumped();
         }
 
@@ -211,21 +247,47 @@ namespace StuckShift.Player
 
         void ClampInsidePlayfield()
         {
-            float halfField = settings.PlayfieldWidth * 0.5f;
-            float halfKey = KeyWidth * 0.5f;
+            float limit = settings.PlayfieldWidth * 0.5f - KeyWidth * 0.5f;
             var p = transform.position;
-            p.x = Mathf.Clamp(p.x, -halfField + halfKey, halfField - halfKey);
+
+            if (p.x < -limit)
+            {
+                p.x = -limit;
+                if (_velocity.x < 0f) _velocity.x = -_velocity.x * settings.WallBounce;
+            }
+            else if (p.x > limit)
+            {
+                p.x = limit;
+                if (_velocity.x > 0f) _velocity.x = -_velocity.x * settings.WallBounce;
+            }
+
             transform.position = p;
         }
 
-        void ResolveLanding()
+        /// <summary>
+        /// One-way, swept landing. You land on a platform only if you were above its
+        /// surface last frame (within LandTolerance) and you are not moving upward.
+        /// Jumping up through platforms and brushing past their sides never snaps you.
+        /// </summary>
+        void ResolveLanding(float prevFeet)
         {
-            // Landing = any overlap with a platform while not moving upward.
-            Bounds b = _col.bounds;
+            if (_velocity.y > 0f)
+            {
+                _grounded = false;
+                return;
+            }
+
+            Vector3 p = transform.position;
+            float feet = p.y - KeyHeight * 0.5f;
+
+            // Probe covers the whole distance travelled this frame plus a small skin.
+            float probeBottom = feet - GroundSkin;
+            float probeTop = Mathf.Max(prevFeet, feet);
+
             _platformFilter.layerMask = platformMask;
             int count = Physics2D.OverlapBox(
-                b.center,
-                b.size,
+                new Vector2(p.x, (probeBottom + probeTop) * 0.5f),
+                new Vector2(KeyWidth * 0.98f, probeTop - probeBottom),
                 0f,
                 _platformFilter,
                 _overlapHits);
@@ -235,50 +297,38 @@ namespace StuckShift.Player
 
             for (int i = 0; i < count; i++)
             {
-                var hit = _overlapHits[i];
+                Collider2D hit = _overlapHits[i];
                 if (hit == null || hit == _col) continue;
+                if (!hit.TryGetComponent(out PlatformFloorMarker marker)) continue;
 
-                var marker = hit.GetComponent<PlatformFloorMarker>();
-                if (marker == null) continue;
+                float surface = hit.bounds.max.y;
 
-                float top = hit.bounds.max.y;
-                if (top > bestTop)
+                // We were below this platform's surface: pass through it.
+                if (prevFeet < surface - settings.LandTolerance) continue;
+
+                if (surface > bestTop)
                 {
-                    bestTop = top;
+                    bestTop = surface;
                     best = marker;
                 }
             }
 
-            bool overlapping = best != null;
-            bool wantLand = overlapping && _velocity.y <= 0.01f;
-
-            if (wantLand)
-            {
-                bool wasGrounded = _grounded;
-                float feet = transform.position.y - KeyHeight * 0.5f;
-                // Snap up onto platform if we sank into it; allow generous overlap.
-                if (feet < bestTop)
-                {
-                    var p = transform.position;
-                    p.y = bestTop + KeyHeight * 0.5f;
-                    transform.position = p;
-                }
-
-                if (_velocity.y < 0f) _velocity.y = 0f;
-                _grounded = true;
-
-                if (!wasGrounded)
-                    OnLanded(best.FloorIndex);
-            }
-            else if (!overlapping)
+            if (best == null)
             {
                 _grounded = false;
+                return;
             }
-            else
-            {
-                // Overlapping while going up — jump-through; stay airborne.
-                _grounded = false;
-            }
+
+            bool wasGrounded = _grounded;
+
+            p.y = bestTop + KeyHeight * 0.5f;
+            transform.position = p;
+
+            _velocity.y = 0f;
+            _grounded = true;
+
+            if (!wasGrounded)
+                OnLanded(best.FloorIndex);
         }
 
         void OnLanded(int floorIndex)
@@ -315,8 +365,6 @@ namespace StuckShift.Player
 
         void UpdateSquash(float dt)
         {
-            if (settings == null) return;
-
             if (_squashTimer <= 0f)
             {
                 ApplyVisualScale(1f, 1f);
@@ -330,19 +378,12 @@ namespace StuckShift.Player
             ApplyVisualScale(stretch, squash);
         }
 
+        /// <summary>Visual only. Keeps the feet planted. Collider is untouched.</summary>
         void ApplyVisualScale(float xMul, float yMul)
         {
-            transform.localScale = new Vector3(KeyWidth * xMul, KeyHeight * yMul, 1f);
+            if (visual == null) return;
+            visual.localScale = new Vector3(xMul, yMul, 1f);
+            visual.localPosition = new Vector3(0f, -0.5f * (1f - yMul), 0f);
         }
-
-#if UNITY_EDITOR
-        void OnValidate()
-        {
-            if (settings != null && Application.isPlaying == false)
-            {
-                // Preview size in editor when possible.
-            }
-        }
-#endif
     }
 }

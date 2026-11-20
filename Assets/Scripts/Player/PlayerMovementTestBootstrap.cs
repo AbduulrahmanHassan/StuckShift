@@ -5,17 +5,20 @@ using StuckShift.Shared;
 namespace StuckShift.Player
 {
     /// <summary>
-    /// Drop on an empty GameObject in a test scene (or use Samples/PlayerMovementTest).
+    /// Drop on an empty GameObject in a test scene.
     /// Builds greybox key + platforms so Dev 2 can playtest without Dev 1/3.
     /// </summary>
     public sealed class PlayerMovementTestBootstrap : MonoBehaviour
     {
         [SerializeField] MovementSettings settings;
         [SerializeField] bool createRuntimeSettingsIfMissing = true;
-        [SerializeField] int platformRows = 12;
+        [SerializeField] int platformRows = 20;
         [SerializeField] bool enableZoneModifierHotkeys = true;
+        [SerializeField] float rowHeight = 1.75f;
 
         PlayerMotor _motor;
+        Camera _cam;
+        float _camStartY;
 
         void Start()
         {
@@ -52,22 +55,34 @@ namespace StuckShift.Player
                 _motor.ApplyZoneModifiers(1f, 1f, 0f, 0.12f);
         }
 
+        // Camera only ever scrolls up so you can test climbing.
+        void LateUpdate()
+        {
+            if (_cam == null || _motor == null) return;
+
+            float target = _motor.transform.position.y + _cam.orthographicSize * 0.15f;
+            Vector3 p = _cam.transform.position;
+            if (target > p.y) p.y = target;
+            _cam.transform.position = p;
+        }
+
         void EnsureCamera()
         {
-            var cam = Camera.main;
-            if (cam == null)
+            _cam = Camera.main;
+            if (_cam == null)
             {
                 var go = new GameObject("Main Camera");
-                cam = go.AddComponent<Camera>();
+                _cam = go.AddComponent<Camera>();
                 go.tag = "MainCamera";
                 go.AddComponent<AudioListener>();
             }
 
-            cam.orthographic = true;
+            _cam.orthographic = true;
             float width = settings.PlayfieldWidth;
-            cam.orthographicSize = width * 0.6f;
-            cam.transform.position = new Vector3(0f, cam.orthographicSize * 0.35f, -10f);
-            cam.backgroundColor = new Color(0.12f, 0.11f, 0.14f);
+            _cam.orthographicSize = width * 0.6f;
+            _camStartY = _cam.orthographicSize * 0.35f;
+            _cam.transform.position = new Vector3(0f, _camStartY, -10f);
+            _cam.backgroundColor = new Color(0.12f, 0.11f, 0.14f);
         }
 
         void EnsureBackground()
@@ -77,26 +92,32 @@ namespace StuckShift.Player
             sr.sprite = CreateUnitSprite();
             sr.color = new Color(0.22f, 0.2f, 0.24f);
             sr.sortingOrder = -10;
-            go.transform.position = new Vector3(0f, 6f, 0.5f);
-            go.transform.localScale = new Vector3(settings.PlayfieldWidth, 20f, 1f);
+            go.transform.position = new Vector3(0f, 30f, 0.5f);
+            go.transform.localScale = new Vector3(settings.PlayfieldWidth, 80f, 1f);
         }
 
         PlayerMotor BuildPlayer()
         {
+            // Root: collider + motor, no sprite (so squash never touches the collider).
             var go = new GameObject("Player_ShiftKey");
-            var sr = go.AddComponent<SpriteRenderer>();
-            sr.sprite = CreateUnitSprite();
-            sr.color = new Color(0.15f, 0.15f, 0.18f);
-            sr.sortingOrder = 10;
 
             go.AddComponent<PlayerRunInput>();
             var col = go.AddComponent<BoxCollider2D>();
             col.size = Vector2.one;
 
+            // Child: the visible key.
+            var visual = new GameObject("Visual");
+            visual.transform.SetParent(go.transform, false);
+            var sr = visual.AddComponent<SpriteRenderer>();
+            sr.sprite = CreateUnitSprite();
+            sr.color = new Color(0.15f, 0.15f, 0.18f);
+            sr.sortingOrder = 10;
+
             var motor = go.AddComponent<PlayerMotor>();
+            motor.SetVisual(visual.transform);
             motor.SetSettings(settings);
 
-            float startY = 0.5f + settings.KeyHeight * 0.5f;
+            float startY = 0.25f + 0.14f + settings.KeyHeight * 0.5f;
             motor.ResetMotor(new Vector3(0f, startY, 0f), startingFloor: 0);
             return motor;
         }
@@ -105,17 +126,16 @@ namespace StuckShift.Player
         {
             float width = settings.PlayfieldWidth;
             float keyW = settings.KeyWidth;
-            float rowH = 1.45f;
             float platH = 0.28f;
 
-            // Floor 0 — full starter ledge.
+            // Floor 0: full starter ledge.
             CreatePlatform(0f, 0.25f, width * 0.9f, platH, 0, new Color(0.45f, 0.45f, 0.5f));
 
             for (int floor = 1; floor <= platformRows; floor++)
             {
-                float y = floor * rowH;
+                float y = floor * rowHeight;
                 bool two = floor % 3 != 0;
-                float hole = keyW * 1.15f;
+                float hole = keyW * 1.25f;
                 float usable = width - hole;
 
                 if (!two)

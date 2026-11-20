@@ -1,4 +1,3 @@
-
 using System.Collections.Generic;
 using UnityEngine;
 using StuckShift.Player;
@@ -27,6 +26,15 @@ public class PlatformRowGenerator : MonoBehaviour
     [SerializeField, Range(0.1f, 1f)]
     private float horizontalReachSafetyFactor = 0.8f;
 
+    [Tooltip("How much of a platform's free width we assume the player can use as a run-up. " +
+             "Higher = bigger gaps allowed on wide platforms.")]
+    [SerializeField, Range(0.25f, 1f)]
+    private float runwayUsableFraction = 0.5f;
+
+    [Tooltip("Reach is computed assuming this acceleration multiplier on Hair platforms (GDD: 0.75).")]
+    [SerializeField, Range(0.3f, 1f)]
+    private float hairAccelMultiplier = 0.75f;
+
     [Header("HIERARCHY")]
     [SerializeField] private Transform platformParent;
 
@@ -42,11 +50,29 @@ public class PlatformRowGenerator : MonoBehaviour
     private PlatformLayoutGenerator layoutGenerator;
     private System.Random random;
 
+    // Zone order derived from the run seed (Dev 5 can read it through GetZoneForFloor).
+    private static readonly PlatformZone[] StretchZones =
+    {
+        PlatformZone.Soda,
+        PlatformZone.Coffee,
+        PlatformZone.Dust,
+        PlatformZone.Hair,
+        PlatformZone.Crumbs
+    };
+
+    private readonly List<PlatformZone> zoneSequence =
+        new List<PlatformZone>();
+
+    private System.Random zoneRandom;
+
     private PlayerMotor playerMotor;
 
     private int nextRowIndex;
     private float nextRowY;
     private bool isInitialized;
+
+    private bool hasSeedOverride;
+    private int seedOverride;
 
     public IReadOnlyList<PlatformRow> GeneratedRows =>
         generatedRows;
@@ -54,30 +80,30 @@ public class PlatformRowGenerator : MonoBehaviour
     public int LastUsedSeed { get; private set; }
 
     private StuckShift.Data.MovementSettings MovementSettings =>
-    playerMotor != null ? playerMotor.Settings : null;
+        playerMotor != null ? playerMotor.Settings : null;
 
     private float EffectiveGravity =>
         MovementSettings != null ? MovementSettings.Gravity : 0f;
 
-    private float JumpVelocity =>
-        MovementSettings != null ? MovementSettings.MaxJumpSpeed : 0f;
-
     private float HorizontalSpeed =>
         MovementSettings != null ? MovementSettings.TopSpeed : 0f;
 
-    private float TheoreticalJumpHeight
-    {
-        get
-        {
-            if (MovementSettings == null || EffectiveGravity <= 0f)
-                return 0f;
+    /// <summary>Apex height of a full-speed jump.</summary>
+    private float TheoreticalJumpHeight =>
+        MovementSettings != null ? MovementSettings.MaxJumpHeight : 0f;
 
-            return (JumpVelocity * JumpVelocity) /
-                (2f * EffectiveGravity);
-        }
-    }
     private void Start()
     {
+        // If Dev 1 calls BeginRun(seed) before Start, don't generate twice.
+        if (!isInitialized)
+            GenerateInitialRows();
+    }
+
+    /// <summary>Dev 1: call this at run start with the hidden run seed.</summary>
+    public void BeginRun(int seed)
+    {
+        hasSeedOverride = true;
+        seedOverride = seed;
         GenerateInitialRows();
     }
 
@@ -89,12 +115,14 @@ public class PlatformRowGenerator : MonoBehaviour
         ClearGeneratedRows();
         InitializeRandom();
 
-        layoutGenerator = new PlatformLayoutGenerator(settings);
+        layoutGenerator = new PlatformLayoutGenerator(
+            settings,
+            MovementSettings.KeyWidth
+        );
 
         previousRowLayout = new List<PlatformData>();
 
         // Treat the manually placed starting platform as the first reachable platform.
-
         previousRowLayout.Add(
             new PlatformData(
                 -1,
@@ -111,7 +139,7 @@ public class PlatformRowGenerator : MonoBehaviour
 
         float currentY = startingY;
 
-       for (int i = 0; i < initialRowCount; i++)
+        for (int i = 0; i < initialRowCount; i++)
         {
             float difficulty = CalculateDifficulty(i);
 
@@ -120,7 +148,9 @@ public class PlatformRowGenerator : MonoBehaviour
 
             CreateRow(i, layout, currentY);
 
-            previousRowLayout = layout;
+            // Never let an empty layout become the "previous row".
+            if (layout.Count > 0)
+                previousRowLayout = layout;
 
             currentY += RandomVerticalGap(difficulty);
         }
@@ -132,7 +162,7 @@ public class PlatformRowGenerator : MonoBehaviour
 
         Debug.Log(
             $"Generated initial rows. Seed: {LastUsedSeed}. " +
-            $"Theoretical jump height: {TheoreticalJumpHeight:F2}",
+            $"Full-speed jump height: {TheoreticalJumpHeight:F2}",
             this
         );
     }
@@ -169,7 +199,8 @@ public class PlatformRowGenerator : MonoBehaviour
                 nextRowY
             );
 
-            previousRowLayout = layout;
+            if (layout.Count > 0)
+                previousRowLayout = layout;
 
             nextRowY += RandomVerticalGap(difficulty);
             nextRowIndex++;
@@ -203,6 +234,7 @@ public class PlatformRowGenerator : MonoBehaviour
     )
     {
         int floorIndex = rowIndex;
+        PlatformZone zone = GetZoneForFloor(floorIndex);
 
         for (int attempt = 0;
             attempt < settings.maxGenerationAttempts;
@@ -213,7 +245,7 @@ public class PlatformRowGenerator : MonoBehaviour
                     rowIndex,
                     floorIndex,
                     yPosition,
-                    GetZoneForFloor(floorIndex),
+                    zone,
                     random,
                     difficulty
                 );
@@ -238,7 +270,7 @@ public class PlatformRowGenerator : MonoBehaviour
         );
     }
 
-        private List<PlatformData> GetReachablePlatforms(
+    private List<PlatformData> GetReachablePlatforms(
         List<PlatformData> candidate
     )
     {
@@ -252,8 +284,38 @@ public class PlatformRowGenerator : MonoBehaviour
             previousRowLayout.Count == 0)
             return reachable;
 
+        // MAIN ROUTE: a main platform must be reachable from
+        // the previous row's main platform.
+        bool hasReachableMain = false;
+
         foreach (PlatformData target in candidate)
         {
+            if (target.routeType != PlatformRouteType.Main)
+                continue;
+
+            foreach (PlatformData source in previousRowLayout)
+            {
+                if (source.routeType != PlatformRouteType.Main)
+                    continue;
+
+                if (CanReachPlatform(source, target))
+                {
+                    reachable.Add(target);
+                    hasReachableMain = true;
+                    break;
+                }
+            }
+        }
+
+        if (!hasReachableMain)
+            return new List<PlatformData>();
+
+        // OPTIONAL ROUTE: reachable from any platform in the previous row.
+        foreach (PlatformData target in candidate)
+        {
+            if (target.routeType != PlatformRouteType.Optional)
+                continue;
+
             foreach (PlatformData source in previousRowLayout)
             {
                 if (CanReachPlatform(source, target))
@@ -267,16 +329,21 @@ public class PlatformRowGenerator : MonoBehaviour
         return reachable;
     }
 
-    
-
+    /// <summary>
+    /// Conservative takeoff speed: the player starts from rest and
+    /// uses part of the platform as a run-up. Hair platforms accelerate slower.
+    /// </summary>
     private float CalculateTakeoffSpeedFromRest(PlatformData source)
     {
         float runwayDistance = Mathf.Max(
             0f,
-            (source.width - MovementSettings.KeyWidth) * 0.5f
+            (source.width - MovementSettings.KeyWidth) * runwayUsableFraction
         );
 
         float acceleration = MovementSettings.Acceleration;
+
+        if (source.zone == PlatformZone.Hair)
+            acceleration *= hairAccelMultiplier;
 
         float speedFromRest = Mathf.Sqrt(
             2f * acceleration * runwayDistance
@@ -288,25 +355,29 @@ public class PlatformRowGenerator : MonoBehaviour
         );
     }
 
+    /// <summary>Jump apex height the player can reliably get from this platform.</summary>
+    private float AchievableJumpHeight(PlatformData source)
+    {
+        float takeoffSpeed = CalculateTakeoffSpeedFromRest(source);
+
+        float speedRatio = Mathf.Clamp01(
+            takeoffSpeed / Mathf.Max(0.01f, HorizontalSpeed)
+        );
+
+        return MovementSettings.JumpHeightAtSpeedRatio(speedRatio);
+    }
+
     private bool CanReachPlatform(
         PlatformData source,
         PlatformData target
     )
     {
         float gravity = EffectiveGravity;
-        float takeoffSpeed =
-        CalculateTakeoffSpeedFromRest(source);
-
-        float speedRatio = Mathf.Clamp01(
-            takeoffSpeed / HorizontalSpeed
-        );
-
-        float jumpVelocity = Mathf.Lerp(
-            MovementSettings.MinJumpSpeed,
-            MovementSettings.MaxJumpSpeed,
-            speedRatio
-        );
         float horizontalSpeed = HorizontalSpeed;
+
+        float takeoffSpeed = CalculateTakeoffSpeedFromRest(source);
+        float apexHeight = AchievableJumpHeight(source);
+        float jumpVelocity = MovementSettings.JumpSpeedForHeight(apexHeight);
 
         if (gravity <= 0f ||
             jumpVelocity <= 0f ||
@@ -320,33 +391,13 @@ public class PlatformRowGenerator : MonoBehaviour
         if (verticalDistance <= 0f)
             return false;
 
-        // Solve the projectile motion equation:
-        // vy(t) = jumpVelocity - gravity * t
-        // y(t) = jumpVelocity*t - 0.5*gravity*t^2
-
-        float apexHeight =
-        (jumpVelocity * jumpVelocity) /
-        (2f * gravity);
-
         if (verticalDistance > apexHeight)
-        {
-            Debug.LogWarning(
-                $"REACHABILITY FAILED: " +
-                $"Vertical gap = {verticalDistance:F2}, " +
-                $"Maximum jump height = {apexHeight:F2}, " +
-                $"Source width = {source.width:F2}, " +
-                $"Takeoff speed = {takeoffSpeed:F2}, " +
-                $"Jump velocity = {jumpVelocity:F2}"
-            );
-
             return false;
-        }
 
         float fallGravity =
             gravity * MovementSettings.FallGravityMult;
 
-        float timeToApex =
-            jumpVelocity / gravity;
+        float timeToApex = jumpVelocity / gravity;
 
         float timeFromApexToLanding =
             Mathf.Sqrt(
@@ -354,36 +405,30 @@ public class PlatformRowGenerator : MonoBehaviour
                 fallGravity
             );
 
-        float landingTime =
-            timeToApex + timeFromApexToLanding;
+        float landingTime = timeToApex + timeFromApexToLanding;
 
-       float airAcceleration =
-        MovementSettings.AirSteerAcceleration;
+        float airAcceleration =
+            MovementSettings.AirSteerAcceleration;
 
         if (airAcceleration <= 0f)
             return false;
 
-        float remainingAccelerationTime = landingTime;
-
-        float speedAtLanding = takeoffSpeed;
-
         float accelerationTime = 0f;
 
-        if (speedAtLanding < horizontalSpeed)
+        if (takeoffSpeed < horizontalSpeed)
         {
             accelerationTime = Mathf.Min(
-                remainingAccelerationTime,
-                (horizontalSpeed - speedAtLanding) / airAcceleration
+                landingTime,
+                (horizontalSpeed - takeoffSpeed) / airAcceleration
             );
         }
 
         float acceleratedTravel =
-            speedAtLanding * accelerationTime +
+            takeoffSpeed * accelerationTime +
             0.5f * airAcceleration *
             accelerationTime * accelerationTime;
 
-        float remainingTime =
-            remainingAccelerationTime - accelerationTime;
+        float remainingTime = landingTime - accelerationTime;
 
         float maximumHorizontalTravel =
             acceleratedTravel +
@@ -391,30 +436,17 @@ public class PlatformRowGenerator : MonoBehaviour
 
         maximumHorizontalTravel *= horizontalReachSafetyFactor;
 
-        float sourceLeft =
-            source.position.x - source.width / 2f;
-
-        float sourceRight =
-            source.position.x + source.width / 2f;
-
-        float targetLeft =
-            target.position.x - target.width / 2f;
-
-        float targetRight =
-            target.position.x + target.width / 2f;
+        float sourceLeft = source.position.x - source.width / 2f;
+        float sourceRight = source.position.x + source.width / 2f;
+        float targetLeft = target.position.x - target.width / 2f;
+        float targetRight = target.position.x + target.width / 2f;
 
         float horizontalEdgeGap = 0f;
 
         if (targetLeft > sourceRight)
-        {
-            horizontalEdgeGap =
-                targetLeft - sourceRight;
-        }
+            horizontalEdgeGap = targetLeft - sourceRight;
         else if (sourceLeft > targetRight)
-        {
-            horizontalEdgeGap =
-                sourceLeft - targetRight;
-        }
+            horizontalEdgeGap = sourceLeft - targetRight;
 
         float safeHorizontalTravel =
             maximumHorizontalTravel - MovementSettings.KeyWidth * 0.5f;
@@ -429,12 +461,25 @@ public class PlatformRowGenerator : MonoBehaviour
         float yPosition
     )
     {
-        PlatformData source = previousRowLayout[0];
+        PlatformData source = GetMainPlatform(previousRowLayout);
 
-        float width = Mathf.Clamp(
+        if (source == null)
+        {
+            Debug.LogError(
+                $"No main-route platform exists before row {rowIndex}.",
+                this
+            );
+
+            return new List<PlatformData>();
+        }
+
+        // Same spot and at least as wide as the platform below:
+        // horizontally always reachable. Vertical gap was already limited
+        // by RandomVerticalGap using the same jump model.
+        float width = Mathf.Max(
             source.width,
             settings.minPlatformWidth,
-            settings.maxPlatformWidth
+            MovementSettings.KeyWidth
         );
 
         width = Mathf.Min(width, settings.worldWidth);
@@ -447,17 +492,42 @@ public class PlatformRowGenerator : MonoBehaviour
             halfWorldWidth - width / 2f
         );
 
-        return new List<PlatformData>
+        PlatformData fallback = new PlatformData(
+            floorIndex,
+            rowIndex,
+            new Vector2(x, yPosition),
+            width,
+            GetZoneForFloor(floorIndex),
+            PlatformVariant.Normal,
+            PlatformRouteType.Main
+        );
+
+        if (!CanReachPlatform(source, fallback))
         {
-            new PlatformData(
-                floorIndex,
-                rowIndex,
-                new Vector2(x, yPosition),
-                width,
-                GetZoneForFloor(floorIndex),
-                PlatformVariant.Normal
-            )
-        };
+            // Still return it: a possibly-too-high platform is better than an
+            // empty row, which would break every row after it.
+            Debug.LogWarning(
+                $"Fallback for row {rowIndex} failed the reach check. " +
+                "Lower the vertical gaps or raise the jump heights.",
+                this
+            );
+        }
+
+        return new List<PlatformData> { fallback };
+    }
+
+    private PlatformData GetMainPlatform(List<PlatformData> layout)
+    {
+        if (layout == null)
+            return null;
+
+        foreach (PlatformData platform in layout)
+        {
+            if (platform.routeType == PlatformRouteType.Main)
+                return platform;
+        }
+
+        return null;
     }
 
     private float CalculateDifficulty(int floorIndex)
@@ -472,6 +542,7 @@ public class PlatformRowGenerator : MonoBehaviour
             settings.floorsPerZone
         );
 
+        // Reaches 1 floorsPerZone floors after the tutorial and stays there.
         float progress =
             (floorIndex - tutorialFloors) /
             (float)floorsPerZone;
@@ -487,14 +558,22 @@ public class PlatformRowGenerator : MonoBehaviour
             difficulty
         );
 
-        float safeMaximum =
-            TheoreticalJumpHeight *
-            verticalReachSafetyFactor;
-
         float maximumGap = Mathf.Min(
             configuredMaximum,
-            safeMaximum
+            TheoreticalJumpHeight * verticalReachSafetyFactor
         );
+
+        // Limit by what the player can do from THIS row's main platform.
+        PlatformData mainPlatform = GetMainPlatform(previousRowLayout);
+
+        if (mainPlatform != null)
+        {
+            float mainRouteMaximum =
+                AchievableJumpHeight(mainPlatform) *
+                verticalReachSafetyFactor;
+
+            maximumGap = Mathf.Min(maximumGap, mainRouteMaximum);
+        }
 
         float minimumGap = Mathf.Min(
             settings.minVerticalGap,
@@ -519,21 +598,46 @@ public class PlatformRowGenerator : MonoBehaviour
             yPosition
         );
 
+        // previousRowLayout still holds the row BELOW this one here.
+        PlatformData below = GetMainPlatform(previousRowLayout);
+
         for (int i = 0; i < layout.Count; i++)
         {
             PlatformData data = layout[i];
 
-            int variantIndex = random.Next(
-                0,
-                int.MaxValue
-            );
+            // Floors 0..tutorialFloorCount-1: stamped tutorial platforms.
+            int variantIndex = random.Next(0, int.MaxValue);
+            PlatformPrefab prefab = null;
 
-            PlatformPrefab prefab =
-                platformLibrary.GetPrefab(
+            if (data.floorIndex < settings.tutorialFloorCount)
+            {
+                TutorialPrompt prompt = ChooseTutorialPrompt(below, data);
+
+                PlatformPrefab tutorialPrefab =
+                    platformLibrary.GetPrefab(
+                        data.zone,
+                        PlatformVariant.Tutorial,
+                        (int)prompt - 1   // MoveLeft=0 (A), MoveRight=1 (D), Jump=2 (Space)
+                    );
+
+                if (tutorialPrefab != null)
+                {
+                    data.variant = PlatformVariant.Tutorial;
+                    data.tutorialPrompt = prompt;
+                    prefab = tutorialPrefab;
+                }
+            }
+
+            if (prefab == null)
+            {
+                prefab = platformLibrary.GetPrefab(
                     data.zone,
-                    data.variant,
+                    data.variant == PlatformVariant.Tutorial
+                        ? PlatformVariant.Normal
+                        : data.variant,
                     variantIndex
                 );
+            }
 
             if (prefab == null)
             {
@@ -556,8 +660,10 @@ public class PlatformRowGenerator : MonoBehaviour
 
             instance.Initialize(data);
 
-            instance.gameObject.name =
-                $"Platform_Row_{rowIndex}_{i}";
+#if UNITY_EDITOR
+            // String allocation: editor-only so the climb loop stays alloc-free.
+            instance.gameObject.name = $"Platform_Row_{rowIndex}_{i}";
+#endif
 
             row.AddPlatform(instance);
         }
@@ -565,9 +671,37 @@ public class PlatformRowGenerator : MonoBehaviour
         generatedRows.Add(row);
     }
 
+    /// <summary>
+    /// Stamp the input the player needs to reach this platform from the one below:
+    /// left of it = A, right of it = D, straight above = Space.
+    /// </summary>
+    private TutorialPrompt ChooseTutorialPrompt(
+        PlatformData below,
+        PlatformData target
+    )
+    {
+        if (below == null)
+            return TutorialPrompt.Jump;
+
+        float dx = target.position.x - below.position.x;
+        float overlapDistance = (below.width + target.width) * 0.5f;
+
+        if (Mathf.Abs(dx) < overlapDistance)
+            return TutorialPrompt.Jump;
+
+        return dx < 0f
+            ? TutorialPrompt.MoveLeft
+            : TutorialPrompt.MoveRight;
+    }
+
     private void InitializeRandom()
     {
-        if (settings.useFixedSeed)
+        if (hasSeedOverride)
+        {
+            LastUsedSeed = seedOverride;
+            hasSeedOverride = false;
+        }
+        else if (settings.useFixedSeed)
         {
             LastUsedSeed = settings.fixedSeed;
         }
@@ -580,6 +714,10 @@ public class PlatformRowGenerator : MonoBehaviour
         }
 
         random = new System.Random(LastUsedSeed);
+
+        // Separate stream so zone order never depends on layout random calls.
+        zoneRandom = new System.Random(LastUsedSeed ^ 0x5F3759DF);
+        zoneSequence.Clear();
     }
 
     private float RandomRange(float min, float max)
@@ -595,41 +733,25 @@ public class PlatformRowGenerator : MonoBehaviour
     {
         if (settings == null)
         {
-            Debug.LogError(
-                "GeneratorSettings is not assigned.",
-                this
-            );
-
+            Debug.LogError("GeneratorSettings is not assigned.", this);
             return false;
         }
 
         if (platformLibrary == null)
         {
-            Debug.LogError(
-                "PlatformLibrary is not assigned.",
-                this
-            );
-
+            Debug.LogError("PlatformLibrary is not assigned.", this);
             return false;
         }
 
         if (player == null)
         {
-            Debug.LogError(
-                "Player Transform is not assigned.",
-                this
-            );
-
+            Debug.LogError("Player Transform is not assigned.", this);
             return false;
         }
 
         if (platformPool == null)
         {
-            Debug.LogError(
-                "Platform Object Pool is not assigned.",
-                this
-            );
-
+            Debug.LogError("Platform Object Pool is not assigned.", this);
             return false;
         }
 
@@ -637,11 +759,7 @@ public class PlatformRowGenerator : MonoBehaviour
 
         if (playerMotor == null)
         {
-            Debug.LogError(
-                "Player must have a PlayerMotor component.",
-                this
-            );
-
+            Debug.LogError("Player must have a PlayerMotor component.", this);
             return false;
         }
 
@@ -651,7 +769,6 @@ public class PlatformRowGenerator : MonoBehaviour
                 "PlayerMotor must have MovementSettings assigned.",
                 this
             );
-
             return false;
         }
 
@@ -659,43 +776,27 @@ public class PlatformRowGenerator : MonoBehaviour
             settings.minPlatformWidth <= 0f ||
             settings.minPlatformWidth > settings.worldWidth)
         {
-            Debug.LogError(
-                "Invalid playfield or platform width settings.",
-                this
-            );
-
+            Debug.LogError("Invalid playfield or platform width settings.", this);
             return false;
         }
 
         if (settings.maxGenerationAttempts < 1)
         {
-            Debug.LogError(
-                "Max Generation Attempts must be at least 1.",
-                this
-            );
-
+            Debug.LogError("Max Generation Attempts must be at least 1.", this);
             return false;
         }
 
         if (EffectiveGravity <= 0f ||
-            JumpVelocity <= 0f ||
+            TheoreticalJumpHeight <= 0f ||
             HorizontalSpeed <= 0f)
         {
-            Debug.LogError(
-                "Invalid player jump physics values.",
-                this
-            );
-
+            Debug.LogError("Invalid player jump physics values.", this);
             return false;
         }
 
         if (startingPlatformWidth <= 0f)
         {
-            Debug.LogError(
-                "Starting Platform Width must be positive.",
-                this
-            );
-
+            Debug.LogError("Starting Platform Width must be positive.", this);
             return false;
         }
 
@@ -709,10 +810,8 @@ public class PlatformRowGenerator : MonoBehaviour
     {
         foreach (PlatformRow row in generatedRows)
         {
-            if (row != null)
-            {
+            if (row != null && platformPool != null)
                 row.Clear(platformPool);
-            }
         }
 
         generatedRows.Clear();
@@ -720,57 +819,48 @@ public class PlatformRowGenerator : MonoBehaviour
 
     private void OnDestroy()
     {
-        // The pool may already have been destroyed during scene cleanup.
-        if (platformPool != null)
-        {
-            ClearGeneratedRows();
-        }
-        else
-        {
-            generatedRows.Clear();
-        }
+        // Pool objects are being destroyed with the scene; don't re-parent them.
+        generatedRows.Clear();
     }
 
-    private PlatformZone GetZoneForFloor(int floorIndex)
+    /// <summary>
+    /// Floors 0..tutorialFloorCount-1 are Clean. After that, one zone per
+    /// floorsPerZone floors, chosen from the run seed. A zone never follows itself.
+    /// Safe for Dev 5 to call for zone order and ranges.
+    /// </summary>
+    public PlatformZone GetZoneForFloor(int floorIndex)
     {
-        PlatformZone[] zones =
+        if (settings == null || floorIndex < settings.tutorialFloorCount)
+            return PlatformZone.Clean;
+
+        if (zoneRandom == null)
+            zoneRandom = new System.Random(LastUsedSeed ^ 0x5F3759DF);
+
+        int stretch =
+            (floorIndex - settings.tutorialFloorCount) /
+            Mathf.Max(1, settings.floorsPerZone);
+
+        while (zoneSequence.Count <= stretch)
         {
-            PlatformZone.Clean,
-            PlatformZone.Soda,
-            PlatformZone.Coffee,
-            PlatformZone.Dust,
-            PlatformZone.Hair,
-            PlatformZone.Crumbs
-        };
+            PlatformZone previous =
+                zoneSequence.Count > 0
+                    ? zoneSequence[zoneSequence.Count - 1]
+                    : PlatformZone.Clean;
 
-        int zoneFloor = Mathf.Max(
-            0,
-            floorIndex - settings.tutorialFloorCount
-        );
+            PlatformZone next;
 
-        int zoneIndex = zoneFloor / settings.floorsPerZone;
+            do
+            {
+                next = StretchZones[
+                    zoneRandom.Next(0, StretchZones.Length)
+                ];
+            }
+            while (next == previous);
 
-        // First six zones follow the original order.
-        if (zoneIndex < zones.Length)
-            return zones[zoneIndex];
-
-        // Randomize the order after the first complete cycle.
-        int randomCycle = zoneIndex - zones.Length;
-        int seed = settings.fixedSeed + randomCycle * 7919;
-
-        System.Random zoneRandom = new System.Random(seed);
-
-        // shuffle.
-        for (int i = zones.Length - 1; i > 0; i--)
-        {
-            int j = zoneRandom.Next(0, i + 1);
-
-            PlatformZone temp = zones[i];
-            zones[i] = zones[j];
-            zones[j] = temp;
+            zoneSequence.Add(next);
         }
 
-        return zones[(zoneIndex - zones.Length) % zones.Length];
+        return zoneSequence[stretch];
     }
 
     private void OnDrawGizmosSelected()
@@ -782,17 +872,8 @@ public class PlatformRowGenerator : MonoBehaviour
 
         float halfWidth = settings.worldWidth / 2f;
 
-        Vector3 left = new Vector3(
-            -halfWidth,
-            startingY,
-            0f
-        );
-
-        Vector3 right = new Vector3(
-            halfWidth,
-            startingY,
-            0f
-        );
+        Vector3 left = new Vector3(-halfWidth, startingY, 0f);
+        Vector3 right = new Vector3(halfWidth, startingY, 0f);
 
         Gizmos.DrawLine(
             left + Vector3.down * 2f,

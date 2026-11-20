@@ -1,14 +1,33 @@
-
 using System.Collections.Generic;
 using UnityEngine;
 
 public class PlatformLayoutGenerator
 {
     private readonly GeneratorSettings settings;
+    private readonly float keyWidthOverride;
 
-    public PlatformLayoutGenerator(GeneratorSettings settings)
+    /// <summary>
+    /// keyWidth is optional. If omitted (or 0), the key width comes from
+    /// GeneratorSettings.KeyWidth, so existing callers keep compiling.
+    /// </summary>
+    public PlatformLayoutGenerator(
+        GeneratorSettings settings,
+        float keyWidth = 0f
+    )
     {
         this.settings = settings;
+        this.keyWidthOverride = keyWidth;
+    }
+
+    private float KeyWidth
+    {
+        get
+        {
+            if (keyWidthOverride > 0f)
+                return keyWidthOverride;
+
+            return settings != null ? settings.KeyWidth : 0.1f;
+        }
     }
 
     public List<PlatformData> GenerateRow(
@@ -28,10 +47,12 @@ public class PlatformLayoutGenerator
 
         difficulty = Mathf.Clamp01(difficulty);
 
+        float keyWidth = KeyWidth;
         float worldWidth = settings.worldWidth;
         float halfWorldWidth = worldWidth / 2f;
 
-        // Progressively narrow platforms as difficulty increases.
+        // Progressively narrow platforms as difficulty increases,
+        // but NEVER below the key width.
 
         float minWidth = Mathf.Lerp(
             settings.minPlatformWidth,
@@ -45,7 +66,12 @@ public class PlatformLayoutGenerator
             difficulty
         );
 
-        minWidth = Mathf.Clamp(minWidth, 0.1f, worldWidth);
+        minWidth = Mathf.Clamp(
+            Mathf.Max(minWidth, keyWidth),
+            0.1f,
+            worldWidth
+        );
+
         maxWidth = Mathf.Clamp(
             maxWidth,
             minWidth,
@@ -61,31 +87,21 @@ public class PlatformLayoutGenerator
 
         if (platformCount == 1)
         {
-            float width = maxWidth;
-
-            float minX = -halfWorldWidth + width / 2f;
-            float maxX = halfWorldWidth - width / 2f;
-
-            float x = RandomRange(random, minX, maxX);
-
-            result.Add(
-                CreatePlatformData(
-                    floorIndex,
-                    rowIndex,
-                    x,
-                    yPosition,
-                    width,
-                    zone
-                )
+            return GenerateSinglePlatformRow(
+                rowIndex,
+                floorIndex,
+                yPosition,
+                zone,
+                random,
+                maxWidth
             );
-
-            return result;
         }
 
         // TWO-PLATFORM ROW
 
+        // Hole is always wider than the key, and grows with difficulty.
         float holeWidth =
-            settings.minimumHoleWidth +
+            Mathf.Max(settings.minimumHoleWidth, keyWidth * 1.2f) +
             settings.additionalHoleWidthAtMaxDifficulty *
             difficulty;
 
@@ -99,7 +115,6 @@ public class PlatformLayoutGenerator
                 yPosition,
                 zone,
                 random,
-                minWidth,
                 maxWidth
             );
         }
@@ -109,12 +124,16 @@ public class PlatformLayoutGenerator
             availableWidth / 2f
         );
 
-        float widthA = maxIndividualWidth;
-        float widthB = maxIndividualWidth;
+        float mainWidth = maxIndividualWidth;
 
-        
+        float optionalWidth = RandomRange(
+            random,
+            minWidth,
+            maxIndividualWidth
+        );
+
         float maxHoleWidth =
-            worldWidth - widthA - widthB;
+            worldWidth - mainWidth - optionalWidth;
 
         float actualHoleWidth = RandomRange(
             random,
@@ -122,8 +141,10 @@ public class PlatformLayoutGenerator
             maxHoleWidth
         );
 
+        bool mainOnLeft = random.Next(0, 2) == 0;
+
         float totalWidth =
-            widthA + actualHoleWidth + widthB;
+            mainWidth + actualHoleWidth + optionalWidth;
 
         float minGroupCenter =
             -halfWorldWidth + totalWidth / 2f;
@@ -140,21 +161,35 @@ public class PlatformLayoutGenerator
         float groupLeft =
             groupCenter - totalWidth / 2f;
 
-        float platformAX =
-            groupLeft + widthA / 2f;
+        float mainX;
+        float optionalX;
 
-        float platformBX =
-            groupLeft + widthA +
-            actualHoleWidth + widthB / 2f;
+        if (mainOnLeft)
+        {
+            mainX = groupLeft + mainWidth / 2f;
+
+            optionalX = groupLeft +
+                mainWidth + actualHoleWidth +
+                optionalWidth / 2f;
+        }
+        else
+        {
+            optionalX = groupLeft + optionalWidth / 2f;
+
+            mainX = groupLeft +
+                optionalWidth + actualHoleWidth +
+                mainWidth / 2f;
+        }
 
         result.Add(
             CreatePlatformData(
                 floorIndex,
                 rowIndex,
-                platformAX,
+                mainX,
                 yPosition,
-                widthA,
-                zone
+                mainWidth,
+                zone,
+                PlatformRouteType.Main
             )
         );
 
@@ -162,10 +197,11 @@ public class PlatformLayoutGenerator
             CreatePlatformData(
                 floorIndex,
                 rowIndex,
-                platformBX,
+                optionalX,
                 yPosition,
-                widthB,
-                zone
+                optionalWidth,
+                zone,
+                PlatformRouteType.Optional
             )
         );
 
@@ -178,12 +214,9 @@ public class PlatformLayoutGenerator
         float yPosition,
         PlatformZone zone,
         System.Random random,
-        float minWidth,
-        float maxWidth
+        float width
     )
     {
-        float width = maxWidth;
-
         float halfWorldWidth = settings.worldWidth / 2f;
 
         float x = RandomRange(
@@ -211,7 +244,8 @@ public class PlatformLayoutGenerator
         float x,
         float y,
         float width,
-        PlatformZone zone
+        PlatformZone zone,
+        PlatformRouteType routeType = PlatformRouteType.Main
     )
     {
         return new PlatformData(
@@ -220,7 +254,8 @@ public class PlatformLayoutGenerator
             new Vector2(x, y),
             width,
             zone,
-            PlatformVariant.Normal
+            PlatformVariant.Normal,
+            routeType
         );
     }
 
