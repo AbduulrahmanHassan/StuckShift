@@ -19,8 +19,8 @@ MonoBehaviour:
   maxVerticalGap: 2
   minPlatformsPerRow: 1
   maxPlatformsPerRow: 2
-  playerWidth: 0.6
-  minimumHoleWidth: 1.4
+  playerWidth: 2
+  minimumHoleWidth: 2
   spawnAheadDistance: 20
   recycleBelowDistance: 15
   maxGenerationAttempts: 30

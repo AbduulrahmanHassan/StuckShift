@@ -65,16 +65,14 @@ public class PlatformRowGenerator : MonoBehaviour
     private float HorizontalSpeed =>
         MovementSettings != null ? MovementSettings.TopSpeed : 0f;
 
-    private float MinimumJumpHeight
+    private float TheoreticalJumpHeight
     {
         get
         {
             if (MovementSettings == null || EffectiveGravity <= 0f)
                 return 0f;
 
-            float minimumJumpSpeed = MovementSettings.MinJumpSpeed;
-
-            return (minimumJumpSpeed * minimumJumpSpeed) /
+            return (JumpVelocity * JumpVelocity) /
                 (2f * EffectiveGravity);
         }
     }
@@ -134,7 +132,7 @@ public class PlatformRowGenerator : MonoBehaviour
 
         Debug.Log(
             $"Generated initial rows. Seed: {LastUsedSeed}. " +
-            $"Minimum jump height: {MinimumJumpHeight:F2}",
+            $"Theoretical jump height: {TheoreticalJumpHeight:F2}",
             this
         );
     }
@@ -275,13 +273,43 @@ public class PlatformRowGenerator : MonoBehaviour
         return true;
     }
 
+    private float CalculateTakeoffSpeedFromRest(PlatformData source)
+    {
+        float runwayDistance = Mathf.Max(
+            0f,
+            source.width - MovementSettings.KeyWidth
+        );
+
+        float acceleration = MovementSettings.Acceleration;
+
+        float speedFromRest = Mathf.Sqrt(
+            2f * acceleration * runwayDistance
+        );
+
+        return Mathf.Min(
+            speedFromRest,
+            MovementSettings.TopSpeed
+        );
+    }
+
     private bool CanReachPlatform(
         PlatformData source,
         PlatformData target
     )
     {
         float gravity = EffectiveGravity;
-        float jumpVelocity = JumpVelocity;
+        float takeoffSpeed =
+        CalculateTakeoffSpeedFromRest(source);
+
+        float speedRatio = Mathf.Clamp01(
+            takeoffSpeed / HorizontalSpeed
+        );
+
+        float jumpVelocity = Mathf.Lerp(
+            MovementSettings.MinJumpSpeed,
+            MovementSettings.MaxJumpSpeed,
+            speedRatio
+        );
         float horizontalSpeed = HorizontalSpeed;
 
         if (gravity <= 0f ||
@@ -424,7 +452,7 @@ public class PlatformRowGenerator : MonoBehaviour
         );
 
         float safeMaximum =
-            MinimumJumpHeight *
+            TheoreticalJumpHeight *
             verticalReachSafetyFactor;
 
         float maximumGap = Mathf.Min(
