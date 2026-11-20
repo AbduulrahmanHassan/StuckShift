@@ -205,8 +205,8 @@ public class PlatformRowGenerator : MonoBehaviour
         int floorIndex = rowIndex;
 
         for (int attempt = 0;
-             attempt < settings.maxGenerationAttempts;
-             attempt++)
+            attempt < settings.maxGenerationAttempts;
+            attempt++)
         {
             List<PlatformData> candidate =
                 layoutGenerator.GenerateRow(
@@ -218,13 +218,12 @@ public class PlatformRowGenerator : MonoBehaviour
                     difficulty
                 );
 
-            if (IsRowReachable(candidate))
-                return candidate;
-            
-            
-            
+            List<PlatformData> reachablePlatforms =
+                GetReachablePlatforms(candidate);
+
+            if (reachablePlatforms.Count > 0)
+                return reachablePlatforms;
         }
-        
 
         Debug.LogWarning(
             $"Could not generate a random reachable layout " +
@@ -239,45 +238,42 @@ public class PlatformRowGenerator : MonoBehaviour
         );
     }
 
-    private bool IsRowReachable(
+        private List<PlatformData> GetReachablePlatforms(
         List<PlatformData> candidate
     )
     {
+        List<PlatformData> reachable =
+            new List<PlatformData>();
+
         if (candidate == null || candidate.Count == 0)
-            return false;
+            return reachable;
 
         if (previousRowLayout == null ||
             previousRowLayout.Count == 0)
-            return false;
-
-        // Every platform in the new row must be reachable
-        // from at least one platform in the previous row.
+            return reachable;
 
         foreach (PlatformData target in candidate)
         {
-            bool hasReachableSource = false;
-
             foreach (PlatformData source in previousRowLayout)
             {
                 if (CanReachPlatform(source, target))
                 {
-                    hasReachableSource = true;
+                    reachable.Add(target);
                     break;
                 }
             }
-
-            if (!hasReachableSource)
-                return false;
         }
 
-        return true;
+        return reachable;
     }
+
+    
 
     private float CalculateTakeoffSpeedFromRest(PlatformData source)
     {
         float runwayDistance = Mathf.Max(
             0f,
-            source.width - MovementSettings.KeyWidth
+            (source.width - MovementSettings.KeyWidth) * 0.5f
         );
 
         float acceleration = MovementSettings.Acceleration;
@@ -333,7 +329,18 @@ public class PlatformRowGenerator : MonoBehaviour
         (2f * gravity);
 
         if (verticalDistance > apexHeight)
+        {
+            Debug.LogWarning(
+                $"REACHABILITY FAILED: " +
+                $"Vertical gap = {verticalDistance:F2}, " +
+                $"Maximum jump height = {apexHeight:F2}, " +
+                $"Source width = {source.width:F2}, " +
+                $"Takeoff speed = {takeoffSpeed:F2}, " +
+                $"Jump velocity = {jumpVelocity:F2}"
+            );
+
             return false;
+        }
 
         float fallGravity =
             gravity * MovementSettings.FallGravityMult;
@@ -352,6 +359,9 @@ public class PlatformRowGenerator : MonoBehaviour
 
        float airAcceleration =
         MovementSettings.AirSteerAcceleration;
+
+        if (airAcceleration <= 0f)
+            return false;
 
         float remainingAccelerationTime = landingTime;
 

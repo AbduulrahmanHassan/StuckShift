@@ -61,11 +61,7 @@ public class PlatformLayoutGenerator
 
         if (platformCount == 1)
         {
-            float width = RandomRange(
-                random,
-                minWidth,
-                maxWidth
-            );
+            float width = maxWidth;
 
             float minX = -halfWorldWidth + width / 2f;
             float maxX = halfWorldWidth - width / 2f;
@@ -113,18 +109,10 @@ public class PlatformLayoutGenerator
             availableWidth / 2f
         );
 
-        float widthA = RandomRange(
-            random,
-            minWidth,
-            maxIndividualWidth
-        );
+        float widthA = maxIndividualWidth;
+        float widthB = maxIndividualWidth;
 
-        float widthB = RandomRange(
-            random,
-            minWidth,
-            maxIndividualWidth
-        );
-
+        
         float maxHoleWidth =
             worldWidth - widthA - widthB;
 
@@ -194,11 +182,7 @@ public class PlatformLayoutGenerator
         float maxWidth
     )
     {
-        float width = RandomRange(
-            random,
-            minWidth,
-            maxWidth
-        );
+        float width = maxWidth;
 
         float halfWorldWidth = settings.worldWidth / 2f;
 
