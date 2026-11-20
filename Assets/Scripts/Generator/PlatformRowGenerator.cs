@@ -350,10 +350,36 @@ public class PlatformRowGenerator : MonoBehaviour
         float landingTime =
             timeToApex + timeFromApexToLanding;
 
+       float airAcceleration =
+        MovementSettings.AirSteerAcceleration;
+
+        float remainingAccelerationTime = landingTime;
+
+        float speedAtLanding = takeoffSpeed;
+
+        float accelerationTime = 0f;
+
+        if (speedAtLanding < horizontalSpeed)
+        {
+            accelerationTime = Mathf.Min(
+                remainingAccelerationTime,
+                (horizontalSpeed - speedAtLanding) / airAcceleration
+            );
+        }
+
+        float acceleratedTravel =
+            speedAtLanding * accelerationTime +
+            0.5f * airAcceleration *
+            accelerationTime * accelerationTime;
+
+        float remainingTime =
+            remainingAccelerationTime - accelerationTime;
+
         float maximumHorizontalTravel =
-            horizontalSpeed *
-            landingTime *
-            horizontalReachSafetyFactor;
+            acceleratedTravel +
+            horizontalSpeed * remainingTime;
+
+        maximumHorizontalTravel *= horizontalReachSafetyFactor;
 
         float sourceLeft =
             source.position.x - source.width / 2f;
