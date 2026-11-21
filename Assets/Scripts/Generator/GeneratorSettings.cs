@@ -1,0 +1,189 @@
+using UnityEngine;
+using StuckShift.Data;
+
+[CreateAssetMenu(
+    fileName = "GeneratorSettings",
+    menuName = "Stuck Shift/Generator Settings"
+)]
+public class GeneratorSettings : ScriptableObject
+{
+    [Header("SINGLE SOURCE OF TRUTH (optional but recommended)")]
+    [Tooltip("If assigned, worldWidth and playerWidth are copied from it in the editor, " +
+             "so fit rules always match the real key.")]
+    public MovementSettings movementSettings;
+
+    [Header("PLAYFIELD")]
+
+    [Min(1f)]
+    public float worldWidth = 10f;
+
+
+    [Header("PLATFORM WIDTH")]
+
+    [Min(0.1f)]
+    public float minPlatformWidth = 2f;
+
+    [Min(0.1f)]
+    public float maxPlatformWidth = 3.5f;
+
+
+    [Header("ROW GENERATION")]
+
+    [Min(0.1f)]
+    public float minVerticalGap = 1.5f;
+
+    [Min(0.1f)]
+    public float maxVerticalGap = 2f;
+
+    [Range(1, 2)]
+    public int minPlatformsPerRow = 1;
+
+    [Range(1, 2)]
+    public int maxPlatformsPerRow = 2;
+
+
+    [Header("PLAYER FIT")]
+
+    [Tooltip("Width of the key. Platforms are never narrower than this, holes always wider.")]
+    [Min(0.1f)]
+    public float playerWidth = 2f;
+
+    [Tooltip("Holes are at least this wide (forced above playerWidth).")]
+    [Min(0.1f)]
+    public float minimumHoleWidth = 2.5f;
+
+
+    [Header("GENERATION DISTANCE")]
+
+    [Min(1f)]
+    public float spawnAheadDistance = 20f;
+
+    [Min(1f)]
+    public float recycleBelowDistance = 15f;
+
+
+    [Header("GENERATION SAFETY")]
+
+    [Min(1)]
+    public int maxGenerationAttempts = 30;
+
+
+    [Header("DETERMINISTIC GENERATION")]
+
+    public bool useFixedSeed = true;
+
+    public int fixedSeed = 12345;
+
+
+    [Header("GAME PROGRESSION")]
+
+    [Min(1)]
+    public int tutorialFloorCount = 50;
+
+    [Min(1)]
+    public int floorsPerZone = 50;
+
+    [Header("DIFFICULTY PROGRESSION")]
+
+    public bool enableDifficultyProgression = true;
+
+    [Min(0.1f)]
+    public float maxDifficultyVerticalGap = 2.3f;
+
+    [Min(0.1f)]
+    public float minPlatformWidthAtMaxDifficulty = 2f;
+
+    [Min(0.1f)]
+    public float maxPlatformWidthAtMaxDifficulty = 2.8f;
+
+    [Min(0f)]
+    public float additionalHoleWidthAtMaxDifficulty = 0.8f;
+
+
+    /// <summary>Key width the generator should fit around.</summary>
+    public float KeyWidth =>
+        movementSettings != null ? movementSettings.KeyWidth : playerWidth;
+
+
+    private void OnValidate()
+    {
+        // Sync from movement settings so the two can never drift apart.
+        if (movementSettings != null)
+        {
+            worldWidth = movementSettings.PlayfieldWidth;
+            playerWidth = movementSettings.KeyWidth;
+        }
+
+        // Fit rules: platforms >= key, holes > key.
+        float keyW = Mathf.Max(0.1f, playerWidth);
+
+        minPlatformWidth = Mathf.Max(keyW, minPlatformWidth);
+        maxPlatformWidth = Mathf.Max(minPlatformWidth, maxPlatformWidth);
+
+        minPlatformWidthAtMaxDifficulty =
+            Mathf.Max(keyW, minPlatformWidthAtMaxDifficulty);
+
+        maxPlatformWidthAtMaxDifficulty =
+            Mathf.Max(minPlatformWidthAtMaxDifficulty, maxPlatformWidthAtMaxDifficulty);
+
+        minimumHoleWidth = Mathf.Max(keyW * 1.2f, minimumHoleWidth);
+
+        minVerticalGap = Mathf.Max(0.1f, minVerticalGap);
+        maxVerticalGap = Mathf.Max(minVerticalGap, maxVerticalGap);
+
+        maxPlatformsPerRow = Mathf.Clamp(
+            maxPlatformsPerRow,
+            minPlatformsPerRow,
+            2
+        );
+
+        maxDifficultyVerticalGap = Mathf.Max(
+            maxVerticalGap,
+            maxDifficultyVerticalGap
+        );
+
+        additionalHoleWidthAtMaxDifficulty = Mathf.Max(
+            0f,
+            additionalHoleWidthAtMaxDifficulty
+        );
+
+        // Two platforms + one hole must fit on the screen at max difficulty.
+        float needed =
+            minPlatformWidthAtMaxDifficulty * 2f +
+            minimumHoleWidth +
+            additionalHoleWidthAtMaxDifficulty;
+
+        if (worldWidth < needed)
+        {
+            Debug.LogWarning(
+                "GeneratorSettings: two platforms and a hole need " + needed +
+                " units at max difficulty but worldWidth is " + worldWidth +
+                ". Two-platform rows will fall back to one platform.",
+                this
+            );
+        }
+
+        // Gaps must stay clearable by a full-speed jump.
+        if (movementSettings != null &&
+            maxDifficultyVerticalGap > movementSettings.MaxJumpHeight * 0.85f)
+        {
+            Debug.LogWarning(
+                "GeneratorSettings: maxDifficultyVerticalGap (" + maxDifficultyVerticalGap +
+                ") is too close to the full-speed jump height (" +
+                movementSettings.MaxJumpHeight + ").",
+                this
+            );
+        }
+
+        if (movementSettings != null &&
+            maxVerticalGap > movementSettings.MinJumpHeight + movementSettings.LandTolerance)
+        {
+            Debug.LogWarning(
+                "GeneratorSettings: maxVerticalGap (" + maxVerticalGap +
+                ") needs more than a standing jump. Early floors may be unclimbable " +
+                "from a standstill.",
+                this
+            );
+        }
+    }
+}

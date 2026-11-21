@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ad76f06f196889347ae501dbfc7222c8, type: 3}
+  m_Name: PlatformLibrary_Main
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformLibrary
+  zoneSets:
+  - zone: 0
+    normalPrefabs:
+    - {fileID: 3688633143549689218, guid: d92bc84723d88c94f85a653bcb0bee8d, type: 3}
+    sideLedgePrefabs:
+    - {fileID: 3688633143549689218, guid: d92bc84723d88c94f85a653bcb0bee8d, type: 3}
+  - zone: 1
+    normalPrefabs:
+    - {fileID: 3688633143549689218, guid: b4f86ad07f5b6734c81a9e89a9ea9bd3, type: 3}
+    sideLedgePrefabs:
+    - {fileID: 3688633143549689218, guid: b4f86ad07f5b6734c81a9e89a9ea9bd3, type: 3}
+  - zone: 2
+    normalPrefabs:
+    - {fileID: 3688633143549689218, guid: 6ddb606c7c079104bb8618dd3a819ff3, type: 3}
+    sideLedgePrefabs:
+    - {fileID: 3688633143549689218, guid: 6ddb606c7c079104bb8618dd3a819ff3, type: 3}
+  - zone: 3
+    normalPrefabs:
+    - {fileID: 3688633143549689218, guid: 379459c4011fb8e418c5a813ee763233, type: 3}
+    sideLedgePrefabs:
+    - {fileID: 3688633143549689218, guid: 379459c4011fb8e418c5a813ee763233, type: 3}
+  - zone: 4
+    normalPrefabs:
+    - {fileID: 3688633143549689218, guid: 1da4fa432a6633b41a51a2252f515afd, type: 3}
+    sideLedgePrefabs:
+    - {fileID: 3688633143549689218, guid: 1da4fa432a6633b41a51a2252f515afd, type: 3}
+  - zone: 5
+    normalPrefabs:
+    - {fileID: 3688633143549689218, guid: b8bf671edb89b914e97d2588bb0643dd, type: 3}
+    sideLedgePrefabs:
+    - {fileID: 3688633143549689218, guid: b8bf671edb89b914e97d2588bb0643dd, type: 3}
+  tutorialPrefabs:
+  - {fileID: 3688633143549689218, guid: d92bc84723d88c94f85a653bcb0bee8d, type: 3}
