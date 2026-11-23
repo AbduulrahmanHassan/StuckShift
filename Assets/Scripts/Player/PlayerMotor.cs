@@ -10,6 +10,10 @@ namespace StuckShift.Player
     /// Setup: root object holds PlayerMotor + PlayerRunInput + BoxCollider2D (no sprite).
     /// Put the SpriteRenderer on a child named "Visual" (or assign it) so squash never
     /// changes the collider.
+    ///
+    /// The root's Scale is set by you in the Inspector (match MovementSettings KeyWidth /
+    /// KeyHeight). The collider is kept as a 1x1 box, so the root scale is the body size.
+    /// Feet and width are read from the collider and scale, so landing always matches.
     /// </summary>
     [DefaultExecutionOrder(0)]
     [RequireComponent(typeof(PlayerRunInput))]
@@ -49,9 +53,18 @@ namespace StuckShift.Player
             set => movementEnabled = value;
         }
 
-        public float KeyWidth => settings != null ? settings.KeyWidth : 2f;
-        public float KeyHeight => settings != null ? settings.KeyHeight : 1.2f;
-        float FeetY => transform.position.y - KeyHeight * 0.5f;
+        public float KeyWidth => settings != null ? settings.KeyWidth : 1f;
+        public float KeyHeight => settings != null ? settings.KeyHeight : 1f;
+
+        /// <summary>Distance from the root position down to the bottom of the collider.</summary>
+        float FeetToCenter =>
+            (_col.size.y * 0.5f - _col.offset.y) * Mathf.Abs(transform.lossyScale.y);
+
+        /// <summary>Real world width of the collider.</summary>
+        float BodyWidth =>
+            _col.size.x * Mathf.Abs(transform.lossyScale.x);
+
+        float FeetY => transform.position.y - FeetToCenter;
 
         /// <summary>Dev 5 calls this (or writes Mods directly).</summary>
         public void ApplyZoneModifiers(float topSpeedMult, float accelMult, float takeoffDelay, float postLandSquat)
@@ -117,18 +130,9 @@ namespace StuckShift.Player
         }
 
         void ApplyKeySize()
-        {
-            if (settings == null) return;
-            EnsureRefs();
-
-            // Root scale = world size of the key. Collider stays a fixed unit box.
-            transform.localScale = new Vector3(KeyWidth, KeyHeight, 1f);
-            if (_col != null)
-            {
-                _col.size = Vector2.one;
-                _col.offset = Vector2.zero;
-            }
-        }
+{
+    // Intentionally empty: collider size/offset and root scale are set in the Inspector.
+}
 
         void Update()
         {
@@ -247,7 +251,7 @@ namespace StuckShift.Player
 
         void ClampInsidePlayfield()
         {
-            float limit = settings.PlayfieldWidth * 0.5f - KeyWidth * 0.5f;
+            float limit = settings.PlayfieldWidth * 0.5f - BodyWidth * 0.5f;
             var p = transform.position;
 
             if (p.x < -limit)
@@ -278,7 +282,7 @@ namespace StuckShift.Player
             }
 
             Vector3 p = transform.position;
-            float feet = p.y - KeyHeight * 0.5f;
+            float feet = p.y - FeetToCenter;
 
             // Probe covers the whole distance travelled this frame plus a small skin.
             float probeBottom = feet - GroundSkin;
@@ -287,7 +291,7 @@ namespace StuckShift.Player
             _platformFilter.layerMask = platformMask;
             int count = Physics2D.OverlapBox(
                 new Vector2(p.x, (probeBottom + probeTop) * 0.5f),
-                new Vector2(KeyWidth * 0.98f, probeTop - probeBottom),
+                new Vector2(BodyWidth * 0.98f, probeTop - probeBottom),
                 0f,
                 _platformFilter,
                 _overlapHits);
@@ -321,7 +325,7 @@ namespace StuckShift.Player
 
             bool wasGrounded = _grounded;
 
-            p.y = bestTop + KeyHeight * 0.5f;
+            p.y = bestTop + FeetToCenter;
             transform.position = p;
 
             _velocity.y = 0f;

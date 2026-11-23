@@ -1,7 +1,8 @@
 using UnityEngine;
+using StuckShift.Player;
 
 /// <summary>
-/// Drives the player's animation from PlayerMovement. Two modes (tick the box):
+/// Drives the player's animation from PlayerMotor. Two modes (tick the box):
 ///
 ///  Use Animator = OFF  ->  "Sprite Frames" mode. No Animator needed: drag your sprites into
 ///                          the Idle / Run / Jump / Fall lists and the script flips through them.
@@ -11,15 +12,16 @@ using UnityEngine;
 ///                            float  Speed      (absolute horizontal speed)
 ///                            float  VelocityY
 ///                            bool   Grounded
-///                            trigger WallBounce
 ///                          Make Idle / Run / Jump / Fall states and transition with those.
 ///
-/// Both modes flip the sprite to match the facing direction (SpriteRenderer.flipX), so the
-/// Hair2D "Facing Source" can point at the same SpriteRenderer.
+/// Both modes flip the sprite to match the facing direction (SpriteRenderer.flipX).
 ///
-/// Put this on the player, next to PlayerMovement.
+/// Put this on the player root, next to PlayerMotor. The SpriteRenderer (and Animator,
+/// if used) should live on the child named "Visual".
+/// Do NOT key Scale or Position on Visual in your clips: PlayerMotor drives those
+/// for the landing squash.
 /// </summary>
-[RequireComponent(typeof(PlayerMovement))]
+[RequireComponent(typeof(PlayerMotor))]
 public class PlayerAnimation : MonoBehaviour
 {
     [Header("Common")]
@@ -37,12 +39,12 @@ public class PlayerAnimation : MonoBehaviour
     public Sprite[] jumpFrames;            // rising
     public Sprite[] fallFrames;            // falling (falls back to jump frames if empty)
     public float idleFps = 4f;
-    public float runFps = 10f;             // base frame rate at maxSpeed
+    public float runFps = 10f;             // base frame rate at top speed
     public bool scaleRunFpsWithSpeed = true;
     public float airFps = 8f;
 
-    PlayerMovement move;
-    Rigidbody2D rb;
+    PlayerMotor move;
+    bool facingRight = true;
 
     Sprite[] currentSet;
     float frameTimer;
@@ -51,50 +53,24 @@ public class PlayerAnimation : MonoBehaviour
     static readonly int SpeedId = Animator.StringToHash("Speed");
     static readonly int VelYId = Animator.StringToHash("VelocityY");
     static readonly int GroundedId = Animator.StringToHash("Grounded");
-    static readonly int BounceId = Animator.StringToHash("WallBounce");
-
-    Vector2 Vel
-    {
-        get
-        {
-#if UNITY_6000_0_OR_NEWER
-            return rb.linearVelocity;
-#else
-            return rb.velocity;
-#endif
-        }
-    }
 
     void Awake()
     {
-        move = GetComponent<PlayerMovement>();
-        rb = GetComponent<Rigidbody2D>();
+        move = GetComponent<PlayerMotor>();
         if (spriteRenderer == null) spriteRenderer = GetComponentInChildren<SpriteRenderer>();
         if (useAnimator && animator == null) animator = GetComponentInChildren<Animator>();
     }
 
-    void OnEnable()
-    {
-        move.OnWallBounce += HandleBounce;
-    }
-
-    void OnDisable()
-    {
-        move.OnWallBounce -= HandleBounce;
-    }
-
-    void HandleBounce(Vector2 normal)
-    {
-        if (useAnimator && animator != null) animator.SetTrigger(BounceId);
-    }
-
     void LateUpdate()
     {
-        // facing
-        if (spriteRenderer != null)
-            spriteRenderer.flipX = spriteFacesRight ? !move.FacingRight : move.FacingRight;
+        Vector2 v = move.Velocity;
 
-        Vector2 v = Vel;
+        // facing (only changes while actually moving, so it holds when you stop)
+        if (Mathf.Abs(v.x) > 0.05f)
+            facingRight = v.x > 0f;
+
+        if (spriteRenderer != null)
+            spriteRenderer.flipX = spriteFacesRight ? !facingRight : facingRight;
 
         if (useAnimator)
         {
@@ -122,8 +98,10 @@ public class PlayerAnimation : MonoBehaviour
         else if (Mathf.Abs(v.x) > runThreshold)
         {
             set = runFrames;
+
+            float topSpeed = move.Settings != null ? move.Settings.TopSpeed : 1f;
             fps = scaleRunFpsWithSpeed
-                ? runFps * Mathf.Clamp(Mathf.Abs(v.x) / Mathf.Max(0.01f, move.maxSpeed), 0.5f, 1.8f)
+                ? runFps * Mathf.Clamp(Mathf.Abs(v.x) / Mathf.Max(0.01f, topSpeed), 0.5f, 1.8f)
                 : runFps;
         }
         else
