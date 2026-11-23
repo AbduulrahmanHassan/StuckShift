@@ -1,5 +1,9 @@
 fileFormatVersion: 2
+<<<<<<<< HEAD:Assets/Scenes/MainMenu.unity.meta
+guid: 84ab9dab3b610f14483c0c19769bccc3
+========
 guid: d42b949d6b1c1bb4ca89a5c34a9e53d7
+>>>>>>>> PlatformGenerator:Assets/Scenes/PlayerTest.unity.meta
 DefaultImporter:
   externalObjects: {}
   userData: 

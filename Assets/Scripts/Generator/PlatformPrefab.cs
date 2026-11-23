@@ -1,10 +1,8 @@
-
 using UnityEngine;
 using StuckShift.Shared;
 
 [RequireComponent(typeof(SpriteRenderer))]
 [RequireComponent(typeof(BoxCollider2D))]
-[RequireComponent(typeof(PlatformEffector2D))]
 public class PlatformPrefab : MonoBehaviour
 {
     [Header("PHYSICS")]
@@ -15,9 +13,10 @@ public class PlatformPrefab : MonoBehaviour
     [SerializeField] private SpriteRenderer spriteRenderer;
 
     [Header("COLLISION")]
+    [Tooltip("Size and offset are NOT overwritten by code. Set them on the prefab. " +
+             "They are in local units, so they scale with (width, platformThickness).")]
     [SerializeField] private BoxCollider2D platformCollider;
 
-    [SerializeField] private PlatformEffector2D platformEffector;
     [SerializeField] private PlatformFloorMarker floorMarker;
 
     public PlatformData CurrentData { get; private set; }
@@ -27,13 +26,11 @@ public class PlatformPrefab : MonoBehaviour
     private void Awake()
     {
         CacheComponents();
-        ConfigureCollision();
     }
 
     private void Reset()
     {
         CacheComponents();
-        ConfigureCollision();
     }
 
     private void CacheComponents()
@@ -44,26 +41,8 @@ public class PlatformPrefab : MonoBehaviour
         if (platformCollider == null)
             platformCollider = GetComponent<BoxCollider2D>();
 
-        if (platformEffector == null)
-            platformEffector = GetComponent<PlatformEffector2D>();
-
         if (floorMarker == null)
             floorMarker = GetComponent<PlatformFloorMarker>();
-    }
-
-    private void ConfigureCollision()
-    {
-        if (platformCollider == null ||
-            platformEffector == null)
-            return;
-
-        platformCollider.size = Vector2.one;
-        platformCollider.usedByEffector = true;
-
-        platformEffector.useOneWay = true;
-        platformEffector.useSideFriction = false;
-        platformEffector.useSideBounce = false;
-        platformEffector.surfaceArc = 180f;
     }
 
     public void Initialize(PlatformData data)
@@ -106,8 +85,6 @@ public class PlatformPrefab : MonoBehaviour
             platformThickness,
             1f
         );
-
-        ConfigureCollision();
     }
 
     public void SetVisual(Sprite sprite)
