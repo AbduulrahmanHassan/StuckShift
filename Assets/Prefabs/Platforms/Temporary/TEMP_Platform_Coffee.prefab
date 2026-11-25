@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 5202424693762997871}
   - component: {fileID: 1411667402425524996}
   - component: {fileID: 3688633143549689218}
+  - component: {fileID: -3703972661395274602}
   - component: {fileID: -7273530687924581161}
   m_Layer: 0
   m_Name: TEMP_Platform_Coffee
@@ -176,6 +177,26 @@ MonoBehaviour:
   spriteRenderer: {fileID: 4577309422072731962}
   platformCollider: {fileID: 5202424693762997871}
   floorMarker: {fileID: -7273530687924581161}
+--- !u!114 &-3703972661395274602
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 707998768832215626}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2eaffe02f44a5db45a058febd5a61eed, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSpriteVariety
+  target: {fileID: 0}
+  variants:
+  - {fileID: 1249558608, guid: 06556ba343cbbc94784fa8c2ecc184c5, type: 3}
+  - {fileID: -2379379008629401226, guid: 4d74758d542a23d4ca64cfcfd6f84dec, type: 3}
+  allowFlipX: 0
+  brightnessJitter: 0
+  decorations: []
+  decorationChance: 0.3
 --- !u!114 &-7273530687924581161
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -660,10 +660,17 @@ public class PlatformRowGenerator : MonoBehaviour
 
             instance.Initialize(data);
 
-#if UNITY_EDITOR
-            // String allocation: editor-only so the climb loop stays alloc-free.
-            instance.gameObject.name = $"Platform_Row_{rowIndex}_{i}";
-#endif
+if (data.variant != PlatformVariant.Tutorial)
+{
+    if (instance.TryGetComponent(out PlatformSpriteVariety variety))
+        variety.Apply(variantIndex);
+    else
+        Debug.LogWarning($"No PlatformSpriteVariety on '{instance.name}' (zone {data.zone}, variant {data.variant})", instance);
+}
+else
+{
+    Debug.Log($"Skipped tutorial platform (zone {data.zone})", instance);
+}
 
             row.AddPlatform(instance);
         }
