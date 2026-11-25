@@ -1,0 +1,520 @@
+fileFormatVersion: 2
+guid: e0892a617c84d3e4386c12bbfc3159af
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 3896819247088532101
+    second: Shiftman-pink_0
+  - first:
+      213: -4874917130388068620
+    second: Shiftman-pink_1
+  - first:
+      213: 1976655633137211738
+    second: Shiftman-pink_2
+  - first:
+      213: 2120794707278400450
+    second: Shiftman-pink_3
+  - first:
+      213: 2409322826784616879
+    second: Shiftman-pink_4
+  - first:
+      213: -1640934186718013220
+    second: Shiftman-pink_5
+  - first:
+      213: -4774573712541120722
+    second: Shiftman-pink_6
+  - first:
+      213: -5664763374764866208
+    second: Shiftman-pink_7
+  - first:
+      213: -7418997784822469570
+    second: Shiftman-pink_8
+  - first:
+      213: -3748704774310770414
+    second: Shiftman-pink_9
+  - first:
+      213: 6573020654144899794
+    second: Shiftman-pink_10
+  - first:
+      213: 5279620066327593131
+    second: Shiftman-pink_11
+  - first:
+      213: 1605257371304227829
+    second: Shiftman-pink_12
+  - first:
+      213: -3737407279328146602
+    second: Shiftman-pink_13
+  - first:
+      213: -8584052659382583729
+    second: Shiftman-pink_14
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 44
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Shiftman-pink_0
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 95
+        width: 45
+        height: 28
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 58afd908578441630800000000000000
+      internalID: 3896819247088532101
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shiftman-pink_1
+      rect:
+        serializedVersion: 2
+        x: 130
+        y: 95
+        width: 45
+        height: 28
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f6a0c5c2b0d85cb0800000000000000
+      internalID: -4874917130388068620
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shiftman-pink_2
+      rect:
+        serializedVersion: 2
+        x: 258
+        y: 95
+        width: 45
+        height: 28
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a591b6853dd7e6b10800000000000000
+      internalID: 1976655633137211738
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shiftman-pink_3
+      rect:
+        serializedVersion: 2
+        x: 386
+        y: 95
+        width: 45
+        height: 28
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2cb8bd0cc839e6d10800000000000000
+      internalID: 2120794707278400450
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shiftman-pink_4
+      rect:
+        serializedVersion: 2
+        x: 514
+        y: 95
+        width: 45
+        height: 28
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fa1bcb78852af6120800000000000000
+      internalID: 2409322826784616879
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shiftman-pink_5
+      rect:
+        serializedVersion: 2
+        x: 642
+        y: 95
+        width: 45
+        height: 28
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd8d0ec1d0b3a39e0800000000000000
+      internalID: -1640934186718013220
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shiftman-pink_6
+      rect:
+        serializedVersion: 2
+        x: 770
+        y: 95
+        width: 45
+        height: 28
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e278116518e4dbdb0800000000000000
+      internalID: -4774573712541120722
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shiftman-pink_7
+      rect:
+        serializedVersion: 2
+        x: 898
+        y: 95
+        width: 45
+        height: 28
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0654f7e49b7b261b0800000000000000
+      internalID: -5664763374764866208
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shiftman-pink_8
+      rect:
+        serializedVersion: 2
+        x: 1028
+        y: 95
+        width: 43
+        height: 28
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e3c2f3e72dc6a0990800000000000000
+      internalID: -7418997784822469570
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shiftman-pink_9
+      rect:
+        serializedVersion: 2
+        x: 1156
+        y: 95
+        width: 43
+        height: 28
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 21945678edce9fbc0800000000000000
+      internalID: -3748704774310770414
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shiftman-pink_10
+      rect:
+        serializedVersion: 2
+        x: 1284
+        y: 95
+        width: 43
+        height: 28
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2dacc97a57f083b50800000000000000
+      internalID: 6573020654144899794
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shiftman-pink_11
+      rect:
+        serializedVersion: 2
+        x: 1412
+        y: 95
+        width: 43
+        height: 28
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba00b7a4a7af44940800000000000000
+      internalID: 5279620066327593131
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shiftman-pink_12
+      rect:
+        serializedVersion: 2
+        x: 1538
+        y: 95
+        width: 45
+        height: 28
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f37aadf215074610800000000000000
+      internalID: 1605257371304227829
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shiftman-pink_13
+      rect:
+        serializedVersion: 2
+        x: 1666
+        y: 95
+        width: 45
+        height: 28
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 65bcfae81ef022cc0800000000000000
+      internalID: -3737407279328146602
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shiftman-pink_14
+      rect:
+        serializedVersion: 2
+        x: 1795
+        y: 95
+        width: 45
+        height: 28
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f4ef04826915fd880800000000000000
+      internalID: -8584052659382583729
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: e8e3284c99b0cad43bb91656c7003a3c
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Shiftman-pink_0: 3896819247088532101
+      Shiftman-pink_1: -4874917130388068620
+      Shiftman-pink_10: 6573020654144899794
+      Shiftman-pink_11: 5279620066327593131
+      Shiftman-pink_12: 1605257371304227829
+      Shiftman-pink_13: -3737407279328146602
+      Shiftman-pink_14: -8584052659382583729
+      Shiftman-pink_2: 1976655633137211738
+      Shiftman-pink_3: 2120794707278400450
+      Shiftman-pink_4: 2409322826784616879
+      Shiftman-pink_5: -1640934186718013220
+      Shiftman-pink_6: -4774573712541120722
+      Shiftman-pink_7: -5664763374764866208
+      Shiftman-pink_8: -7418997784822469570
+      Shiftman-pink_9: -3748704774310770414
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

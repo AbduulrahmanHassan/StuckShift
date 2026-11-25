@@ -175,7 +175,6 @@ MonoBehaviour:
   platformThickness: 0.2
   spriteRenderer: {fileID: 4577309422072731962}
   platformCollider: {fileID: 5202424693762997871}
-  platformEffector: {fileID: 1411667402425524996}
   floorMarker: {fileID: 4458201734675989123}
 --- !u!114 &4458201734675989123
 MonoBehaviour:
