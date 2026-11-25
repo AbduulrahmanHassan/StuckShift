@@ -47,6 +47,7 @@ namespace StuckShift.Player
 
         public MovementSettings Settings => settings;
         public bool IsGrounded => _grounded;
+        public int LastLandedFloor => _lastLandedFloor;
         public bool IsMovementEnabled
         {
             get => movementEnabled;
@@ -219,11 +220,10 @@ namespace StuckShift.Player
 
         void ExecuteJump()
         {
-            float top = Mathf.Max(0.01f, settings.TopSpeed * Mods.TopSpeedMult);
-            float speedRatio = Mathf.Clamp01(Mathf.Abs(_velocity.x) / top);
+            float baseTop = Mathf.Max(0.01f, settings.TopSpeed);
+            float speedRatio = Mathf.Clamp(Mathf.Abs(_velocity.x) / baseTop, 0f, Mathf.Max(1f, Mods.TopSpeedMult));
 
-            // Jump HEIGHT scales with run speed; convert to launch speed.
-            float height = Mathf.Lerp(settings.MinJumpHeight, settings.MaxJumpHeight, speedRatio);
+            float height = Mathf.LerpUnclamped(settings.MinJumpHeight, settings.MaxJumpHeight, speedRatio);
             _velocity.y = settings.JumpSpeedForHeight(height);
 
             _grounded = false;
@@ -337,6 +337,10 @@ namespace StuckShift.Player
 
         void OnLanded(int floorIndex)
         {
+            
+            int previousFloor = _lastLandedFloor;
+            _lastLandedFloor = floorIndex;
+
             _squashTimer = settings.LandSquashDuration;
             PlayerGameplayEvents.RaiseLanded();
 
@@ -346,17 +350,15 @@ namespace StuckShift.Player
                 PlayerGameplayEvents.RaiseCrumbSquatStarted();
             }
 
-            if (_lastLandedFloor >= 0)
+            if (previousFloor >= 0)
             {
-                int skipped = floorIndex - _lastLandedFloor;
+                int skipped = floorIndex - previousFloor;
                 if (skipped >= 2)
                 {
                     string word = PlayerGameplayEvents.BarkWordForSkip(skipped);
                     PlayerGameplayEvents.RaiseComboBark(skipped, transform.position, word);
                 }
             }
-
-            _lastLandedFloor = floorIndex;
         }
 
         void UpdateCoyote(float dt)
