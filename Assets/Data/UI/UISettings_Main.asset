@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3c1fbd45f27f1f94e868e1c977db998d, type: 3}
+  m_Name: UISettings_Main
+  m_EditorClassIdentifier: StuckShift.UI:UISettings
+  countdownDuration: 1.5
+  zoneLabelDisplayTime: 1.5
+  zoneLabelFadeDuration: 0.5
+  comboBarkLifetime: 0.7
+  comboBarkFloatSpeed: 80
+  comboBarkFadeDuration: 0.3
+  comboBarkPoolSize: 5
+  gambleShakeDuration: 0.15
+  gambleShakeMagnitude: 0.08
+  deathShakeDuration: 0.3
+  deathShakeMagnitude: 0.2
+  deathCardDelay: 0.2
