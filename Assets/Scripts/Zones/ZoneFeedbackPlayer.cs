@@ -1,0 +1,273 @@
+using UnityEngine;
+using UnityEngine.Audio;
+using StuckShift.Player;
+using StuckShift.Shared;
+
+namespace StuckShift.Zones
+{
+    
+    [RequireComponent(typeof(ZoneController))]
+    public sealed class ZoneFeedbackPlayer : MonoBehaviour
+    {
+        private const int VoiceCount = 8;
+
+        [SerializeField] private PlayerMotor player;
+        [SerializeField] private AudioMixerGroup sfxMixerGroup;
+
+        private sealed class Runtime
+        {
+            public ZoneEffectSet set;
+            public ParticleSystem movement;
+        }
+
+        private ZoneController _zones;
+        private ZoneSettings _settings;
+        private BoxCollider2D _col;
+        private Runtime[] _rt;
+        private AudioSource[] _voices;
+        private int _nextVoice;
+        private Transform _vfxRoot;
+
+        private float _stepTimer;
+        private bool _wasStepping;
+
+        private void Awake()
+        {
+            _zones = GetComponent<ZoneController>();
+            _settings = _zones.Settings;
+
+            if (player == null) player = FindFirstObjectByType<PlayerMotor>();
+
+            if (player == null || _settings == null)
+            {
+                Debug.LogError("ZoneFeedbackPlayer: missing PlayerMotor or ZoneSettings.", this);
+                enabled = false;
+                return;
+            }
+
+            _col = player.GetComponent<BoxCollider2D>();
+
+            _vfxRoot = new GameObject("ZoneVfxRoot").transform;
+            _vfxRoot.SetParent(transform, false);
+
+            BuildVoices();
+            BuildRuntime();
+        }
+
+        private void OnEnable()
+        {
+            if (_zones == null) return;
+
+            PlayerGameplayEvents.Jumped += OnJumped;
+            PlayerGameplayEvents.Landed += OnLanded;
+            PlayerGameplayEvents.SodaLateTakeoff += OnLateTakeoff;
+            PlayerGameplayEvents.CrumbSquatStarted += OnCrumbSquat;
+            _zones.ZoneStarted += OnZoneStarted;
+        }
+
+        private void OnDisable()
+        {
+            PlayerGameplayEvents.Jumped -= OnJumped;
+            PlayerGameplayEvents.Landed -= OnLanded;
+            PlayerGameplayEvents.SodaLateTakeoff -= OnLateTakeoff;
+            PlayerGameplayEvents.CrumbSquatStarted -= OnCrumbSquat;
+
+            if (_zones != null)
+                _zones.ZoneStarted -= OnZoneStarted;
+        }
+
+        
+
+        private void BuildVoices()
+        {
+            _voices = new AudioSource[VoiceCount];
+            for (int i = 0; i < VoiceCount; i++)
+            {
+                var v = gameObject.AddComponent<AudioSource>();
+                v.playOnAwake = false;
+                v.loop = false;
+                v.spatialBlend = 0f;
+                v.outputAudioMixerGroup = sfxMixerGroup;
+                _voices[i] = v;
+            }
+        }
+
+        private void BuildRuntime()
+        {
+            int count = System.Enum.GetValues(typeof(PlatformZone)).Length;
+            _rt = new Runtime[count];
+
+            if (_settings.zones == null) return;
+
+            for (int i = 0; i < _settings.zones.Length; i++)
+            {
+                ZoneEffectSet e = _settings.zones[i];
+                if (e == null) continue;
+
+                int idx = (int)e.zone;
+                if (idx < 0 || idx >= count) continue;
+
+                _rt[idx] = new Runtime
+                {
+                    set = e,
+                    movement = SpawnBurstSystem(e.movementVfx)
+                };
+            }
+        }
+
+        
+        private ParticleSystem SpawnBurstSystem(ParticleSystem prefab)
+        {
+            if (prefab == null) return null;
+
+            ParticleSystem inst = Instantiate(prefab, _vfxRoot);
+            inst.gameObject.name = prefab.name;
+
+            var main = inst.main;
+            main.loop = true;
+            main.playOnAwake = false;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+
+            var em = inst.emission;
+            em.enabled = false;
+
+            inst.Clear(true);
+            inst.Play(true);
+            return inst;
+        }
+
+        
+
+        private void Update()
+        {
+            UpdateFootsteps();
+        }
+
+        private void UpdateFootsteps()
+        {
+            if (!player.IsMovementEnabled || !player.IsGrounded)
+            {
+                _wasStepping = false;
+                return;
+            }
+
+            float speed = Mathf.Abs(player.Velocity.x);
+            if (speed < _settings.minStepSpeed)
+            {
+                _wasStepping = false;
+                return;
+            }
+
+            float topSpeed = player.Settings != null ? player.Settings.TopSpeed : 9f;
+            float t = Mathf.Clamp01(speed / Mathf.Max(0.01f, topSpeed));
+            float interval = Mathf.Lerp(_settings.slowStepInterval, _settings.fastStepInterval, t);
+
+            if (!_wasStepping)
+            {
+                _wasStepping = true;
+                _stepTimer = interval * 0.5f;
+            }
+
+            _stepTimer -= Time.deltaTime;
+            if (_stepTimer > 0f) return;
+
+            _stepTimer = interval;
+
+            Runtime r = RuntimeUnderPlayer();
+            if (r == null) return;
+
+            PlaySfx(r.set.stepClips, r.set);
+            Burst(r, _settings.stepParticles);
+        }
+
+        
+
+        private void OnJumped()
+        {
+            Runtime r = RuntimeUnderPlayer();
+            if (r == null) return;
+            PlaySfx(r.set.jumpClips, r.set);
+            Burst(r, _settings.jumpParticles);
+        }
+
+        private void OnLanded()
+        {
+            Runtime r = RuntimeUnderPlayer();
+            if (r == null) return;
+            PlaySfx(r.set.landClips, r.set);
+            Burst(r, _settings.landParticles);
+        }
+
+        private void OnLateTakeoff()
+        {
+            Runtime r = RuntimeUnderPlayer();
+            if (r == null) return;
+            PlaySfx(r.set.lateTakeoffClips, r.set);
+            Burst(r, _settings.lateTakeoffParticles);
+        }
+
+        private void OnCrumbSquat()
+        {
+            Runtime r = RuntimeUnderPlayer();
+            if (r == null) return;
+            PlaySfx(r.set.crumbSquatClips, r.set);
+            Burst(r, _settings.crumbSquatParticles);
+        }
+
+        private void OnZoneStarted(PlatformZone zone)
+        {
+            Runtime r = Get(zone);
+            if (r == null) return;
+            PlaySfx(r.set.stingClips, r.set);
+        }
+
+        
+        private Runtime Get(PlatformZone zone)
+        {
+            int i = (int)zone;
+            return (_rt != null && i >= 0 && i < _rt.Length) ? _rt[i] : null;
+        }
+
+        private Runtime RuntimeUnderPlayer()
+        {
+            return Get(_zones.ZoneForFloor(player.LastLandedFloor));
+        }
+
+        private Vector3 FeetPosition()
+        {
+            float y = _col != null ? _col.bounds.min.y : player.transform.position.y;
+            return new Vector3(player.transform.position.x, y, 0f);
+        }
+
+        
+        private void Burst(Runtime r, int baseCount)
+        {
+            if (r == null || r.movement == null || baseCount <= 0) return;
+
+            float scale = Mathf.Lerp(_settings.minFeedbackScale, 1f, _zones.Strength);
+            float zoneMult = r.set.particleAmountMultiplier <= 0f ? 1f : r.set.particleAmountMultiplier;
+            int count = Mathf.Max(1, Mathf.RoundToInt(baseCount * scale * zoneMult));
+
+            r.movement.transform.position = FeetPosition();
+            r.movement.Emit(count);
+        }
+
+        private void PlaySfx(AudioClip[] clips, ZoneEffectSet set)
+        {
+            if (clips == null || clips.Length == 0) return;
+
+            AudioClip clip = clips[Random.Range(0, clips.Length)];
+            if (clip == null) return;
+
+            AudioSource v = _voices[_nextVoice];
+            _nextVoice = (_nextVoice + 1) % _voices.Length;
+
+            float scale = Mathf.Lerp(_settings.minFeedbackScale, 1f, _zones.Strength);
+
+            v.pitch = Random.Range(set.pitchMin, set.pitchMax);
+            v.volume = Mathf.Clamp01(set.volume * scale);
+            v.clip = clip;
+            v.Play();
+        }
+    }
+}
