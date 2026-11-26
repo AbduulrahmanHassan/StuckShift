@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e1d83e4b2d24a7e4f9036b7debd3511f, type: 3}
   m_Name: GeneratorSettings_Main
   m_EditorClassIdentifier: Assembly-CSharp::GeneratorSettings
+  movementSettings: {fileID: 0}
   worldWidth: 10
   minPlatformWidth: 2
   maxPlatformWidth: 3.5
@@ -20,16 +21,16 @@ MonoBehaviour:
   minPlatformsPerRow: 1
   maxPlatformsPerRow: 2
   playerWidth: 2
-  minimumHoleWidth: 2
+  minimumHoleWidth: 2.4
   spawnAheadDistance: 20
   recycleBelowDistance: 15
   maxGenerationAttempts: 30
   useFixedSeed: 1
   fixedSeed: 12345
-  tutorialFloorCount: 5
+  tutorialFloorCount: 15
   floorsPerZone: 15
   enableDifficultyProgression: 1
-  maxDifficultyVerticalGap: 1.8
+  maxDifficultyVerticalGap: 2
   minPlatformWidthAtMaxDifficulty: 2.1
   maxPlatformWidthAtMaxDifficulty: 3.1
   additionalHoleWidthAtMaxDifficulty: 0.15

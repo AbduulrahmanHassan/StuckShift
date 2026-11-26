@@ -63,6 +63,10 @@ public class PlatformRowGenerator : MonoBehaviour
     private readonly List<PlatformZone> zoneSequence =
         new List<PlatformZone>();
 
+    // Height -> zone lookup (used by PlayfieldWalls to pick the wall style per zone).
+    private readonly List<float> rowYs = new List<float>();
+    private readonly List<PlatformZone> rowZoneList = new List<PlatformZone>();
+
     private System.Random zoneRandom;
 
     private PlayerMotor playerMotor;
@@ -114,6 +118,9 @@ public class PlatformRowGenerator : MonoBehaviour
 
         ClearGeneratedRows();
         InitializeRandom();
+
+        rowYs.Clear();
+        rowZoneList.Clear();
 
         layoutGenerator = new PlatformLayoutGenerator(
             settings,
@@ -598,6 +605,10 @@ public class PlatformRowGenerator : MonoBehaviour
             yPosition
         );
 
+        // Remember this row's height and zone (used by GetZoneAtHeight).
+        rowYs.Add(yPosition);
+        rowZoneList.Add(GetZoneForFloor(rowIndex));
+
         // previousRowLayout still holds the row BELOW this one here.
         PlatformData below = GetMainPlatform(previousRowLayout);
 
@@ -659,6 +670,12 @@ public class PlatformRowGenerator : MonoBehaviour
                 continue;
 
             instance.Initialize(data);
+
+            // Sprite variety (random sprite / flip / shade / decorations per zone prefab).
+            // Tutorial platforms are skipped so their prompt art stays untouched.
+            if (data.variant != PlatformVariant.Tutorial &&
+                instance.TryGetComponent(out PlatformSpriteVariety variety))
+                variety.Apply(variantIndex);
 
 #if UNITY_EDITOR
             // String allocation: editor-only so the climb loop stays alloc-free.
@@ -861,6 +878,23 @@ public class PlatformRowGenerator : MonoBehaviour
         }
 
         return zoneSequence[stretch];
+    }
+
+    /// <summary>Zone of the nearest row at or below this height (used by PlayfieldWalls).</summary>
+    public PlatformZone GetZoneAtHeight(float y)
+    {
+        if (rowYs.Count == 0)
+            return PlatformZone.Clean;
+
+        int lo = 0, hi = rowYs.Count - 1, best = 0;
+        while (lo <= hi)
+        {
+            int mid = (lo + hi) / 2;
+            if (rowYs[mid] <= y) { best = mid; lo = mid + 1; }
+            else hi = mid - 1;
+        }
+
+        return rowZoneList[best];
     }
 
     private void OnDrawGizmosSelected()

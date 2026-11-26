@@ -1,0 +1,121 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 631487054f77edb4aa379f6ab1e3d851, type: 3}
+  m_Name: ZoneSettings_Main
+  m_EditorClassIdentifier: Assembly-CSharp::StuckShift.Zones.ZoneSettings
+  shrinkPerTier: 0.75
+  minFeedbackScale: 0.4
+  minStepSpeed: 0.6
+  slowStepInterval: 0.38
+  fastStepInterval: 0.17
+  stepParticles: 3
+  jumpParticles: 6
+  landParticles: 8
+  lateTakeoffParticles: 4
+  crumbSquatParticles: 6
+  zones:
+  - zone: 0
+    topSpeedMult: 1
+    accelMult: 1
+    takeoffDelay: 0
+    postLandSquat: 0
+    stepClips: []
+    jumpClips: []
+    landClips: []
+    lateTakeoffClips: []
+    crumbSquatClips: []
+    stingClips: []
+    volume: 1
+    pitchMin: 0.95
+    pitchMax: 1.05
+    movementVfx: {fileID: 0}
+    ambientVfx: {fileID: 0}
+  - zone: 1
+    topSpeedMult: 1
+    accelMult: 1
+    takeoffDelay: 0.12
+    postLandSquat: 0
+    stepClips: []
+    jumpClips: []
+    landClips: []
+    lateTakeoffClips: []
+    crumbSquatClips: []
+    stingClips: []
+    volume: 1
+    pitchMin: 0.95
+    pitchMax: 1.05
+    movementVfx: {fileID: 3486847631871152850, guid: 67483f43e56066941b8b71cd5b35af12, type: 3}
+    ambientVfx: {fileID: 0}
+  - zone: 2
+    topSpeedMult: 1.2
+    accelMult: 1
+    takeoffDelay: 0
+    postLandSquat: 0
+    stepClips: []
+    jumpClips: []
+    landClips: []
+    lateTakeoffClips: []
+    crumbSquatClips: []
+    stingClips: []
+    volume: 1
+    pitchMin: 0.95
+    pitchMax: 1.05
+    movementVfx: {fileID: 2539004892288288170, guid: 45b8299625f34a34babcf4c7ead7637e, type: 3}
+    ambientVfx: {fileID: 0}
+  - zone: 3
+    topSpeedMult: 1
+    accelMult: 1
+    takeoffDelay: 0
+    postLandSquat: 0
+    stepClips: []
+    jumpClips: []
+    landClips: []
+    lateTakeoffClips: []
+    crumbSquatClips: []
+    stingClips: []
+    volume: 1
+    pitchMin: 0.95
+    pitchMax: 1.05
+    movementVfx: {fileID: 6370911210535196772, guid: 479620502856750468eb4ede0877ba97, type: 3}
+    ambientVfx: {fileID: 0}
+  - zone: 4
+    topSpeedMult: 1
+    accelMult: 0.75
+    takeoffDelay: 0
+    postLandSquat: 0
+    stepClips: []
+    jumpClips: []
+    landClips: []
+    lateTakeoffClips: []
+    crumbSquatClips: []
+    stingClips: []
+    volume: 1
+    pitchMin: 0.95
+    pitchMax: 1.05
+    movementVfx: {fileID: 5820215151866595481, guid: 33cf2ce4eb975794aaf73963f0633164, type: 3}
+    ambientVfx: {fileID: 0}
+  - zone: 5
+    topSpeedMult: 1
+    accelMult: 1
+    takeoffDelay: 0
+    postLandSquat: 0.12
+    stepClips: []
+    jumpClips: []
+    landClips: []
+    lateTakeoffClips: []
+    crumbSquatClips: []
+    stingClips: []
+    volume: 1
+    pitchMin: 0.95
+    pitchMax: 1.05
+    movementVfx: {fileID: 361364159359479902, guid: b13c6e5eb33f9f84fb26f4939376f87d, type: 3}
+    ambientVfx: {fileID: 0}
