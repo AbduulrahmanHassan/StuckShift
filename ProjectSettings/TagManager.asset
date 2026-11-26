@@ -41,5 +41,17 @@ TagManager:
   - name: Default
     uniqueID: 0
     locked: 0
+  - name: Background
+    uniqueID: 1678596211
+    locked: 0
+  - name: Platform
+    uniqueID: 1468258517
+    locked: 0
+  - name: VFX
+    uniqueID: 3695008661
+    locked: 0
+  - name: Player
+    uniqueID: 2866370505
+    locked: 0
   m_RenderingLayers:
   - Default

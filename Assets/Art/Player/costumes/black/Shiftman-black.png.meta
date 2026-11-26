@@ -1,0 +1,520 @@
+fileFormatVersion: 2
+guid: 188ada3494f939145bdc0f869f51808c
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 6639022533846388671
+    second: Shiftman-black_0
+  - first:
+      213: 5878499334790314996
+    second: Shiftman-black_1
+  - first:
+      213: 2564512796379755497
+    second: Shiftman-black_2
+  - first:
+      213: -738430732402898367
+    second: Shiftman-black_3
+  - first:
+      213: 4960466338506842206
+    second: Shiftman-black_4
+  - first:
+      213: 5356982993728030454
+    second: Shiftman-black_5
+  - first:
+      213: -6236007262552138392
+    second: Shiftman-black_6
+  - first:
+      213: -4104923330843608509
+    second: Shiftman-black_7
+  - first:
+      213: -8250854267513613300
+    second: Shiftman-black_8
+  - first:
+      213: -3900740256510944673
+    second: Shiftman-black_9
+  - first:
+      213: 3376700255727930968
+    second: Shiftman-black_10
+  - first:
+      213: 9061086810502543940
+    second: Shiftman-black_11
+  - first:
+      213: 5790277141394472555
+    second: Shiftman-black_12
+  - first:
+      213: -939861583963493929
+    second: Shiftman-black_13
+  - first:
+      213: 3840943278735175679
+    second: Shiftman-black_14
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 44
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Shiftman-black_0
+      rect:
+        serializedVersion: 2
+        x: 3
+        y: 95
+        width: 43
+        height: 28
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fbf4ab9c1db822c50800000000000000
+      internalID: 6639022533846388671
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shiftman-black_1
+      rect:
+        serializedVersion: 2
+        x: 131
+        y: 95
+        width: 43
+        height: 28
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4fbfb86dfff949150800000000000000
+      internalID: 5878499334790314996
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shiftman-black_2
+      rect:
+        serializedVersion: 2
+        x: 259
+        y: 95
+        width: 43
+        height: 28
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9e3b82a0dcaf69320800000000000000
+      internalID: 2564512796379755497
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shiftman-black_3
+      rect:
+        serializedVersion: 2
+        x: 387
+        y: 95
+        width: 43
+        height: 28
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 14ac4e7492190c5f0800000000000000
+      internalID: -738430732402898367
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shiftman-black_4
+      rect:
+        serializedVersion: 2
+        x: 515
+        y: 95
+        width: 43
+        height: 28
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e50abfa6add17d440800000000000000
+      internalID: 4960466338506842206
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shiftman-black_5
+      rect:
+        serializedVersion: 2
+        x: 643
+        y: 95
+        width: 43
+        height: 28
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f6c7f876a3d75a40800000000000000
+      internalID: 5356982993728030454
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shiftman-black_6
+      rect:
+        serializedVersion: 2
+        x: 770
+        y: 95
+        width: 45
+        height: 28
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 86dd2da3f604579a0800000000000000
+      internalID: -6236007262552138392
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shiftman-black_7
+      rect:
+        serializedVersion: 2
+        x: 899
+        y: 95
+        width: 43
+        height: 28
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 34a7adabaf16807c0800000000000000
+      internalID: -4104923330843608509
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shiftman-black_8
+      rect:
+        serializedVersion: 2
+        x: 1028
+        y: 95
+        width: 43
+        height: 28
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c04d55332c31f7d80800000000000000
+      internalID: -8250854267513613300
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shiftman-black_9
+      rect:
+        serializedVersion: 2
+        x: 1156
+        y: 95
+        width: 43
+        height: 28
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f5a59995769cdd9c0800000000000000
+      internalID: -3900740256510944673
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shiftman-black_10
+      rect:
+        serializedVersion: 2
+        x: 1284
+        y: 95
+        width: 43
+        height: 28
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 85e42a7fdf27cde20800000000000000
+      internalID: 3376700255727930968
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shiftman-black_11
+      rect:
+        serializedVersion: 2
+        x: 1412
+        y: 95
+        width: 43
+        height: 28
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 44a3bfa42727fbd70800000000000000
+      internalID: 9061086810502543940
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shiftman-black_12
+      rect:
+        serializedVersion: 2
+        x: 1539
+        y: 95
+        width: 43
+        height: 28
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b6eb1e3c1623b5050800000000000000
+      internalID: 5790277141394472555
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shiftman-black_13
+      rect:
+        serializedVersion: 2
+        x: 1667
+        y: 95
+        width: 43
+        height: 28
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d9e1d57ed0f4f2f0800000000000000
+      internalID: -939861583963493929
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Shiftman-black_14
+      rect:
+        serializedVersion: 2
+        x: 1795
+        y: 95
+        width: 43
+        height: 28
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fff2f63df85cd4530800000000000000
+      internalID: 3840943278735175679
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: cc6860f1319ac9843aeee1ad64af7e69
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Shiftman-black_0: 6639022533846388671
+      Shiftman-black_1: 5878499334790314996
+      Shiftman-black_10: 3376700255727930968
+      Shiftman-black_11: 9061086810502543940
+      Shiftman-black_12: 5790277141394472555
+      Shiftman-black_13: -939861583963493929
+      Shiftman-black_14: 3840943278735175679
+      Shiftman-black_2: 2564512796379755497
+      Shiftman-black_3: -738430732402898367
+      Shiftman-black_4: 4960466338506842206
+      Shiftman-black_5: 5356982993728030454
+      Shiftman-black_6: -6236007262552138392
+      Shiftman-black_7: -4104923330843608509
+      Shiftman-black_8: -8250854267513613300
+      Shiftman-black_9: -3900740256510944673
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -111,6 +111,23 @@ public class Hair2D : MonoBehaviour
         return sr;
     }
 
+    /// <summary>Recolour the cloak. Works for generated parts and custom sprite parts.</summary>
+    public void SetColors(Color fillColor, Color outlineCol)
+    {
+        hairColor = fillColor;
+        outlineColor = outlineCol;
+
+        if (useCustomParts)
+        {
+            foreach (var p in customParts)
+            {
+                if (p == null) continue;
+                var sr = p.GetComponent<SpriteRenderer>();
+                if (sr != null) sr.color = fillColor;
+            }
+        }
+    }
+
     /// <summary>Snap the whole chain to the anchor (call after teleporting the character).</summary>
     public void Reset()
     {
