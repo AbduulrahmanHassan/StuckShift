@@ -86,7 +86,7 @@ SpriteRenderer:
   m_SortingLayer: 2
   m_SortingOrder: -25
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 176134006, guid: 06556ba343cbbc94784fa8c2ecc184c5, type: 3}
+  m_Sprite: {fileID: 1042893528, guid: 06556ba343cbbc94784fa8c2ecc184c5, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -130,7 +130,7 @@ BoxCollider2D:
   m_UsedByEffector: 1
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0}
+  m_Offset: {x: 0.0034039766, y: -0.01800593}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
@@ -140,7 +140,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 0.518, y: 0.1723273}
+  m_Size: {x: 0.6201178, y: 0.17567445}
   m_EdgeRadius: 0
 --- !u!251 &1411667402425524996
 PlatformEffector2D:
@@ -191,9 +191,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlatformSpriteVariety
   target: {fileID: 0}
   variants:
-  - {fileID: 176134006, guid: 06556ba343cbbc94784fa8c2ecc184c5, type: 3}
+  - {fileID: 1042893528, guid: 06556ba343cbbc94784fa8c2ecc184c5, type: 3}
   - {fileID: 6313415462770095423, guid: 4d74758d542a23d4ca64cfcfd6f84dec, type: 3}
-  allowFlipX: 0
+  allowFlipX: 1
   brightnessJitter: 0
   debugLog: 0
   decorations: []

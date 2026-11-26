@@ -21,6 +21,14 @@ public class KeyBackgroundGenerator : MonoBehaviour
     [Tooltip("Place a wide key after this many normal keys in a row. 0 = no wide keys.")]
     [SerializeField, Min(0)] private int wideKeyEvery = 0;
 
+    [Header("Color Palettes (one is picked at random every game start)")]
+    [Tooltip("Create palettes with Create > Key Background > Color Palette. Leave empty to use the colours below.")]
+    [SerializeField] private KeyColorPalette[] palettes;
+    [Tooltip("Never pick the same palette twice in a row (needs 2+ palettes).")]
+    [SerializeField] private bool avoidRepeatingLastPalette = true;
+    [Tooltip("-1 = random. 0, 1, 2... = always use that palette (handy for testing).")]
+    [SerializeField] private int forcePaletteIndex = -1;
+
     [Header("Layers (index 0 = farthest)")]
     [SerializeField, Range(1, 8)] private int layerCount = 1;
     [Tooltip("Minimum world size of the grid. Must be bigger than the camera view.")]
@@ -30,7 +38,7 @@ public class KeyBackgroundGenerator : MonoBehaviour
     [SerializeField] private float farScale = 0.5f;
     [SerializeField] private float nearScale = 1f;
 
-    [Header("Shade (far -> near)")]
+    [Header("Shade (far -> near). Used only when no palettes are assigned.")]
     [SerializeField] private Color farColor = new Color(0.10f, 0.11f, 0.22f, 1f);
     [SerializeField] private Color nearColor = new Color(0.50f, 0.56f, 0.85f, 1f);
 
@@ -73,6 +81,12 @@ public class KeyBackgroundGenerator : MonoBehaviour
     private Transform container;
     private Camera cam;
 
+    // Remembered between scene loads so "avoid repeating" works across restarts.
+    private static int lastPaletteIndex = -1;
+
+    /// <summary>The palette used by the current background (null if none are assigned).</summary>
+    public KeyColorPalette CurrentPalette { get; private set; }
+
     private void Start()
     {
         cam = Camera.main;
@@ -92,6 +106,22 @@ public class KeyBackgroundGenerator : MonoBehaviour
         container = new GameObject("GeneratedKeys").transform;
         container.SetParent(transform, false);
 
+        // Pick this run's colours.
+        PickPalette();
+        Color far = farColor;
+        Color near = nearColor;
+        if (CurrentPalette != null)
+        {
+            far = CurrentPalette.farColor;
+            near = CurrentPalette.nearColor;
+
+            if (CurrentPalette.overrideCameraBackground)
+            {
+                if (cam == null) cam = Camera.main;
+                if (cam != null) cam.backgroundColor = CurrentPalette.cameraBackground;
+            }
+        }
+
         float baseSize = keySprites[0].bounds.size.x;
 
         for (int i = 0; i < layerCount; i++)
@@ -99,7 +129,7 @@ public class KeyBackgroundGenerator : MonoBehaviour
             float t = layerCount == 1 ? 1f : i / (layerCount - 1f); // 0 far, 1 near
             float scale = Mathf.Lerp(farScale, nearScale, t);
             float spacing = Mathf.Lerp(farSpacing, nearSpacing, t);
-            Color layerColor = Color.Lerp(farColor, nearColor, t);
+            Color layerColor = Color.Lerp(far, near, t);
 
             float cell = Mathf.Max(0.1f, baseSize * scale * spacing);
             if (snapToPixelsPerUnit > 0f)
@@ -191,6 +221,35 @@ public class KeyBackgroundGenerator : MonoBehaviour
         }
 
         UpdatePositions(0f);
+    }
+
+    /// <summary>Chooses a random palette (or the forced one) and remembers it.</summary>
+    private void PickPalette()
+    {
+        CurrentPalette = null;
+
+        if (palettes == null || palettes.Length == 0)
+            return;
+
+        int index;
+
+        if (forcePaletteIndex >= 0)
+        {
+            index = Mathf.Min(forcePaletteIndex, palettes.Length - 1);
+        }
+        else
+        {
+            index = Random.Range(0, palettes.Length);
+
+            if (avoidRepeatingLastPalette && palettes.Length > 1 && index == lastPaletteIndex)
+                index = (index + 1 + Random.Range(0, palettes.Length - 1)) % palettes.Length;
+        }
+
+        lastPaletteIndex = index;
+        CurrentPalette = palettes[index]; // may be null if the slot is empty -> falls back to the colours above
+
+        if (CurrentPalette == null)
+            Debug.LogWarning($"KeyBackgroundGenerator: palette slot {index} is empty, using the default colours.", this);
     }
 
     private void Clear()
