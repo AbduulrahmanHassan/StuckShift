@@ -24,6 +24,10 @@ public class MainMenu : MonoBehaviour
     [SerializeField] private Button settingsBackButton;
     [SerializeField] private Button exitButton;
 
+    [Header("Canvases")]
+    [SerializeField] private GameObject mainMenuCanvas;
+    [SerializeField] private GameObject settingsCanvas;
+
     [Header("Panels")]
     [Tooltip("The object holding the 4 menu buttons.")]
     [SerializeField] private GameObject menuPanel;
@@ -45,6 +49,10 @@ public class MainMenu : MonoBehaviour
         if (settingsBackButton != null) settingsBackButton.onClick.AddListener(CloseSettings);
         if (exitButton != null) exitButton.onClick.AddListener(ExitGame);
 
+        ResolveCanvases();
+
+        if (settingsCanvas != null) settingsCanvas.SetActive(false);
+        if (mainMenuCanvas != null) mainMenuCanvas.SetActive(true);
         if (settingsPanel != null) settingsPanel.SetActive(false);
         if (menuPanel != null) menuPanel.SetActive(true);
     }
@@ -77,12 +85,20 @@ public class MainMenu : MonoBehaviour
 
     public void OpenSettings()
     {
+        ResolveCanvases();
+
+        if (mainMenuCanvas != null) mainMenuCanvas.SetActive(false);
+        if (settingsCanvas != null) settingsCanvas.SetActive(true);
         if (settingsPanel != null) settingsPanel.SetActive(true);
         if (menuPanel != null) menuPanel.SetActive(false);
     }
 
     public void CloseSettings()
     {
+        ResolveCanvases();
+
+        if (settingsCanvas != null) settingsCanvas.SetActive(false);
+        if (mainMenuCanvas != null) mainMenuCanvas.SetActive(true);
         if (settingsPanel != null) settingsPanel.SetActive(false);
         if (menuPanel != null) menuPanel.SetActive(true);
     }
@@ -94,6 +110,27 @@ public class MainMenu : MonoBehaviour
 #else
         Application.Quit();
 #endif
+    }
+
+    private void ResolveCanvases()
+    {
+        if (mainMenuCanvas != null && settingsCanvas != null) return;
+
+        Canvas[] canvases = FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        for (int i = 0; i < canvases.Length; i++)
+        {
+            GameObject canvasObj = canvases[i].gameObject;
+            if (canvasObj.scene != gameObject.scene) continue;
+
+            if (mainMenuCanvas == null && canvasObj.name == "MainMenu_Canvas")
+            {
+                mainMenuCanvas = canvasObj;
+            }
+            else if (settingsCanvas == null && canvasObj.name == "Settings_Canvas")
+            {
+                settingsCanvas = canvasObj;
+            }
+        }
     }
 
     private void RefreshCostumeLabel()
