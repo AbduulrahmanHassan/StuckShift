@@ -53,5 +53,8 @@ TagManager:
   - name: Player
     uniqueID: 2866370505
     locked: 0
+  - name: Walls
+    uniqueID: 468327573
+    locked: 0
   m_RenderingLayers:
   - Default
