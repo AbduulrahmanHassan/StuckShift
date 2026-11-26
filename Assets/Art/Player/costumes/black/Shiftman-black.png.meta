@@ -158,9 +158,9 @@ TextureImporter:
       name: Shiftman-black_0
       rect:
         serializedVersion: 2
-        x: 2
+        x: 3
         y: 95
-        width: 45
+        width: 43
         height: 28
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
@@ -180,9 +180,9 @@ TextureImporter:
       name: Shiftman-black_1
       rect:
         serializedVersion: 2
-        x: 130
+        x: 131
         y: 95
-        width: 45
+        width: 43
         height: 28
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
@@ -202,9 +202,9 @@ TextureImporter:
       name: Shiftman-black_2
       rect:
         serializedVersion: 2
-        x: 258
+        x: 259
         y: 95
-        width: 45
+        width: 43
         height: 28
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
@@ -224,9 +224,9 @@ TextureImporter:
       name: Shiftman-black_3
       rect:
         serializedVersion: 2
-        x: 386
+        x: 387
         y: 95
-        width: 45
+        width: 43
         height: 28
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
@@ -246,9 +246,9 @@ TextureImporter:
       name: Shiftman-black_4
       rect:
         serializedVersion: 2
-        x: 514
-        y: 94
-        width: 45
+        x: 515
+        y: 95
+        width: 43
         height: 28
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
@@ -268,9 +268,9 @@ TextureImporter:
       name: Shiftman-black_5
       rect:
         serializedVersion: 2
-        x: 642
+        x: 643
         y: 95
-        width: 45
+        width: 43
         height: 28
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
@@ -312,9 +312,9 @@ TextureImporter:
       name: Shiftman-black_7
       rect:
         serializedVersion: 2
-        x: 897
+        x: 899
         y: 95
-        width: 45
+        width: 43
         height: 28
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
@@ -422,9 +422,9 @@ TextureImporter:
       name: Shiftman-black_12
       rect:
         serializedVersion: 2
-        x: 1538
+        x: 1539
         y: 95
-        width: 45
+        width: 43
         height: 28
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
@@ -444,9 +444,9 @@ TextureImporter:
       name: Shiftman-black_13
       rect:
         serializedVersion: 2
-        x: 1666
+        x: 1667
         y: 95
-        width: 45
+        width: 43
         height: 28
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
@@ -466,9 +466,9 @@ TextureImporter:
       name: Shiftman-black_14
       rect:
         serializedVersion: 2
-        x: 1794
+        x: 1795
         y: 95
-        width: 45
+        width: 43
         height: 28
       alignment: 0
       pivot: {x: 0.5, y: 0.5}

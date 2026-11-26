@@ -2525,7 +2525,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 805cb9ae1a297e64fb53a478f2db5631, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MainMenu
-  gameSceneName: MainScene
+  gameSceneName: Game
   startButton: {fileID: 51985774}
   costumeButton: {fileID: 368138049}
   settingsButton: {fileID: 1006406191}
