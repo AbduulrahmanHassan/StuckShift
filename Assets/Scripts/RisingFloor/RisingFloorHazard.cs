@@ -23,9 +23,9 @@ public class RisingFloorHazard : MonoBehaviour
     [Tooltip("Existing death flow. The hazard calls TriggerDeath() on it.")]
     [SerializeField] private GameplayRunController runController;
 
-    [Tooltip("Optional. The camera that renders the game (Main Camera). " +
-             "When the camera moves up, the floor is pulled up so it never falls below the bottom of the screen.")]
-    [SerializeField] private Camera gameCamera;
+    [Tooltip("Optional. The CameraTarget object. When the camera climbs, the floor is pulled up " +
+             "to stay the camera's Rising Floor Offset below it, so it never drops off the bottom of the screen.")]
+    [SerializeField] private UpwardCameraTarget cameraTarget;
 
     private BoxCollider2D hazardCollider;
     private readonly List<Collider2D> overlapHits = new List<Collider2D>();
@@ -82,22 +82,16 @@ public class RisingFloorHazard : MonoBehaviour
         Vector3 position = transform.position;
         position.y += currentSpeed * Time.deltaTime;
 
-        // If the camera has climbed ahead of us, jump up to the bottom edge of the screen.
-        // Falling off the bottom of the screen now means touching the floor.
-        if (gameCamera != null)
+        // If the camera has climbed ahead of us, jump up to stay just below it.
+        // Uses the camera's own offset, so as soon as we rise again we push the camera too.
+        if (cameraTarget != null)
         {
-            position.y = Mathf.Max(position.y, GetCameraBottomY());
+            position.y = Mathf.Max(position.y, cameraTarget.LowestFloorY);
         }
 
         transform.position = position;
 
         CheckForPlayer();
-    }
-
-    /// <summary>World Y of the bottom edge of the screen (orthographic camera).</summary>
-    private float GetCameraBottomY()
-    {
-        return gameCamera.transform.position.y - gameCamera.orthographicSize;
     }
 
     /// <summary>

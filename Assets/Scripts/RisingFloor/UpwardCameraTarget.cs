@@ -4,6 +4,13 @@ public class UpwardCameraTarget : MonoBehaviour
 {
     [SerializeField] private Transform player;
 
+    [Header("HORIZONTAL RANGE")]
+    [Tooltip("The camera follows the player on X, but never further left than this.")]
+    [SerializeField] private float minX = -3f;
+
+    [Tooltip("The camera follows the player on X, but never further right than this.")]
+    [SerializeField] private float maxX = 3f;
+
     [Header("RISING FLOOR (optional)")]
     [Tooltip("The RisingFloor object. Its Y position is the floor's deadly top edge. " +
              "Leave empty to follow the player only.")]
@@ -14,6 +21,13 @@ public class UpwardCameraTarget : MonoBehaviour
     [SerializeField] private float risingFloorOffset = 4.4f;
 
     private float highestY;
+
+    /// <summary>
+    /// The lowest Y the rising floor may be at: risingFloorOffset below the camera centre.
+    /// The floor reads this, so the floor and the camera always agree on the same distance
+    /// (no pause where one waits for the other).
+    /// </summary>
+    public float LowestFloorY => highestY - risingFloorOffset;
 
     void Start()
     {
@@ -33,7 +47,7 @@ public class UpwardCameraTarget : MonoBehaviour
         }
 
         transform.position = new Vector3(
-            player.position.x,
+            Mathf.Clamp(player.position.x, minX, maxX),
             highestY,
             transform.position.z
         );

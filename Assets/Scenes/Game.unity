@@ -325,7 +325,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RisingFloorHazard
   settings: {fileID: 11400000, guid: 87c9948327315d14b8c68610fcdc3018, type: 2}
   runController: {fileID: 1819346774}
-  gameCamera: {fileID: 519420031}
+  cameraTarget: {fileID: 1664942778}
 --- !u!61 &256054731
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -360,7 +360,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: -5.5}
+  m_Offset: {x: 0, y: -6.2}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0, y: 0}
@@ -2778,6 +2778,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UpwardCameraTarget
   player: {fileID: 1273746785}
+  minX: -2
+  maxX: 2
   risingFloor: {fileID: 256054732}
   risingFloorOffset: 4.4
 --- !u!1 &1799494941
