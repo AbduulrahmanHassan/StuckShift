@@ -336,7 +336,7 @@ GameObject:
   - component: {fileID: 7952077526156674873}
   - component: {fileID: 4866100127191025664}
   m_Layer: 5
-  m_Name: Back
+  m_Name: Settings_Back_Btn
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

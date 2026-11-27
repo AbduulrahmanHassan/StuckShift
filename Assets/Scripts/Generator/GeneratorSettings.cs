@@ -12,6 +12,20 @@ public class GeneratorSettings : ScriptableObject
              "so fit rules always match the real key.")]
     public MovementSettings movementSettings;
 
+    [Header("RISING FLOOR")]
+
+    [Tooltip("Rising speed (units/second) during the tutorial floors.")]
+    [Min(0f)]
+    public float initialRisingSpeed = 0.5f;
+
+    [Tooltip("Speed added each time the player enters a new zone after the tutorial.")]
+    [Min(0f)]
+    public float risingSpeedIncreasePerZone = 0.25f;
+
+    [Tooltip("The rising floor never moves faster than this.")]
+    [Min(0f)]
+    public float maxRisingSpeed = 2f;
+
     [Header("PLAYFIELD")]
 
     [Min(1f)]
@@ -146,6 +160,9 @@ public class GeneratorSettings : ScriptableObject
             0f,
             additionalHoleWidthAtMaxDifficulty
         );
+
+        // The cap can never be below the starting speed.
+        maxRisingSpeed = Mathf.Max(initialRisingSpeed, maxRisingSpeed);
 
         // Two platforms + one hole must fit on the screen at max difficulty.
         float needed =
