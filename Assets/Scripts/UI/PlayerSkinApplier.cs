@@ -45,6 +45,10 @@ public class PlayerSkinApplier : MonoBehaviour
         public Color cloakColor = Color.white;
         [Tooltip("Fallback outline colour (generated parts only).")]
         public Color cloakOutlineColor = new Color(0.1f, 0.05f, 0.1f);
+
+        [Header("Gameplay Environment")]
+        [Tooltip("Palette used by the procedural keyboard background and walls for this skin.")]
+        public KeyColorPalette environmentPalette;
     }
 
     [SerializeField] private Skin[] skins;
@@ -60,6 +64,10 @@ public class PlayerSkinApplier : MonoBehaviour
     [SerializeField] private SpriteRenderer[] cloakRenderers;
     [Tooltip("Only if the cloak or its anchors are drawn with Line Renderers.")]
     [SerializeField] private LineRenderer[] cloakLines;
+
+    [Header("Environment (Gameplay scene only)")]
+    [Tooltip("Assign the KeyBackgroundGenerator in the gameplay scene. Leave empty in the Main Menu scene.")]
+    [SerializeField] private KeyBackgroundGenerator environmentGenerator;
 
     private Animator anim;
     private SpriteRenderer sr;
@@ -110,6 +118,19 @@ public class PlayerSkinApplier : MonoBehaviour
         }
 
         ApplyCloakColor(skin);
+
+        // In the gameplay scene, select the palette matching this saved skin.
+        // In the Main Menu scene, environmentGenerator should be left unassigned.
+        if (environmentGenerator != null)
+        {
+            if (skin.environmentPalette != null)
+                environmentGenerator.SetPaletteForNextGeneration(skin.environmentPalette);
+            else
+                Debug.LogWarning(
+                    $"PlayerSkinApplier: Skin '{skin.displayName}' has no Environment Palette assigned.",
+                    this
+                );
+        }
     }
 
     private void ApplyCloakColor(Skin skin)

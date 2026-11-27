@@ -75,12 +75,14 @@ public class KeyBackgroundGenerator : MonoBehaviour
     private class Key
     {
         public Transform tf;
+        public SpriteRenderer sr;
         public Vector2 local; // position inside the coverage area (0..area)
     }
 
     private class Layer
     {
         public List<Key> keys = new List<Key>();
+        public float t; // 0 = far layer, 1 = near layer (used to recolour live)
         public Vector2 area; // exact grid size, so wrapping has no seams
         public float follow;
         public float driftFactor;
@@ -93,6 +95,10 @@ public class KeyBackgroundGenerator : MonoBehaviour
 
     // Remembered between scene loads so "avoid repeating" works across restarts.
     private static int lastPaletteIndex = -1;
+
+    // A skin can choose the palette before Start() calls Generate().
+    private KeyColorPalette requestedPalette;
+    private bool hasRequestedPalette;
 
     /// <summary>The palette used by the current background (null if none are assigned).</summary>
     public KeyColorPalette CurrentPalette { get; private set; }
@@ -116,20 +122,19 @@ public class KeyBackgroundGenerator : MonoBehaviour
         container = new GameObject("GeneratedKeys").transform;
         container.SetParent(transform, false);
 
-        // Pick this run's colours.
-        PickPalette();
+        // A gameplay skin can override the random palette before generation starts.
+        // Otherwise keep the original random/forced palette behavior.
+        if (hasRequestedPalette)
+            CurrentPalette = requestedPalette;
+        else
+            PickPalette();
+
         Color far = farColor;
         Color near = nearColor;
         if (CurrentPalette != null)
         {
             far = CurrentPalette.farColor;
             near = CurrentPalette.nearColor;
-
-            if (CurrentPalette.overrideCameraBackground)
-            {
-                if (cam == null) cam = Camera.main;
-                if (cam != null) cam.backgroundColor = CurrentPalette.cameraBackground;
-            }
         }
 
         float baseSize = keySprites[0].bounds.size.x;
@@ -159,6 +164,7 @@ public class KeyBackgroundGenerator : MonoBehaviour
 
             var layer = new Layer
             {
+                t = t,
                 area = new Vector2(cols * cell, rows * cell),
                 follow = Mathf.Lerp(farFollow, nearFollow, t),
                 driftFactor = Mathf.Lerp(0.2f, 1f, t)
@@ -226,7 +232,7 @@ public class KeyBackgroundGenerator : MonoBehaviour
                     sr.sortingOrder = baseSortingOrder + i;
                     sr.color = layerColor;
 
-                    layer.keys.Add(new Key { tf = go.transform, local = new Vector2(x, y) });
+                    layer.keys.Add(new Key { tf = go.transform, sr = sr, local = new Vector2(x, y) });
                     c += span;
                     emptyRun = 0;
                 }
@@ -244,11 +250,103 @@ public class KeyBackgroundGenerator : MonoBehaviour
                 Debug.LogWarning("KeyBackgroundGenerator: Coverage Area is too small for the camera view, gaps may show.", this);
         }
 
+        ApplyPaletteColors();
         UpdatePositions(0f);
     }
 
+    /// <summary>
+    /// Fires whenever the palette is applied (on generate, and whenever you switch it).
+    /// PlayfieldWalls listens to this to recolour the walls. The palette can be null.
+    /// </summary>
+    public event System.Action<KeyColorPalette> PaletteChanged;
+
+    /// <summary>Recolours all keys and the camera background with the current palette, then tells listeners.</summary>
+    private void ApplyPaletteColors()
+    {
+        Color far = farColor;
+        Color near = nearColor;
+        if (CurrentPalette != null)
+        {
+            far = CurrentPalette.farColor;
+            near = CurrentPalette.nearColor;
+        }
+
+        foreach (Layer layer in layers)
+        {
+            Color c = Color.Lerp(far, near, layer.t);
+            foreach (Key k in layer.keys)
+                if (k.sr != null) k.sr.color = c;
+        }
+
+        if (CurrentPalette != null && CurrentPalette.overrideCameraBackground)
+        {
+            if (cam == null) cam = Camera.main;
+            if (cam != null) cam.backgroundColor = CurrentPalette.cameraBackground;
+        }
+
+        PaletteChanged?.Invoke(CurrentPalette);
+    }
+
+    /// <summary>
+    /// Requests the palette that should be used by the next Generate() call.
+    /// Safe to call from PlayerSkinApplier.Awake(), before this component's Start().
+    /// If the background has already been generated, it recolours immediately.
+    /// </summary>
+    public void SetPaletteForNextGeneration(KeyColorPalette palette)
+    {
+        if (palette == null)
+        {
+            Debug.LogWarning("KeyBackgroundGenerator: the requested skin palette is null.", this);
+            return;
+        }
+
+        requestedPalette = palette;
+        hasRequestedPalette = true;
+
+        if (layers.Count > 0)
+            SetPalette(palette);
+    }
+
+    /// <summary>Switch to a specific palette at any time, even mid-run. Keys, background and walls recolour together.</summary>
+    public void SetPalette(KeyColorPalette palette)
+    {
+        CurrentPalette = palette;
+        requestedPalette = palette;
+        hasRequestedPalette = palette != null;
+
+        if (palettes != null)
+        {
+            int index = System.Array.IndexOf(palettes, palette);
+            if (index >= 0) lastPaletteIndex = index;
+        }
+
+        ApplyPaletteColors();
+    }
+
+    /// <summary>Switch to a new random palette mid-run (ignores Force Palette Index).</summary>
+    [ContextMenu("Randomize Palette Now")]
+    public void RandomizePalette()
+    {
+        if (palettes == null || palettes.Length == 0) return;
+
+        // Explicit randomization clears the skin's fixed-palette override.
+        requestedPalette = null;
+        hasRequestedPalette = false;
+
+        PickPalette(true);
+        ApplyPaletteColors();
+    }
+
+    /// <summary>Switch to the next palette in the list, wrapping around.</summary>
+    public void NextPalette()
+    {
+        if (palettes == null || palettes.Length == 0) return;
+        int next = (lastPaletteIndex + 1) % palettes.Length;
+        SetPalette(palettes[next]);
+    }
+
     /// <summary>Chooses a random palette (or the forced one) and remembers it.</summary>
-    private void PickPalette()
+    private void PickPalette(bool ignoreForce = false)
     {
         CurrentPalette = null;
 
@@ -257,7 +355,7 @@ public class KeyBackgroundGenerator : MonoBehaviour
 
         int index;
 
-        if (forcePaletteIndex >= 0)
+        if (!ignoreForce && forcePaletteIndex >= 0)
         {
             index = Mathf.Min(forcePaletteIndex, palettes.Length - 1);
         }

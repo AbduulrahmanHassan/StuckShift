@@ -143,243 +143,243 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Platform3_0
+      name: Platform2_0
       rect:
         serializedVersion: 2
-        x: 15
-        y: 223
-        width: 34
-        height: 12
+        x: 516
+        y: 224
+        width: 32
+        height: 10
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 44a8bf8f1894e9ba0800000000000000
-      internalID: -6080341624326747580
+      spriteID: b86bea82a5d6c404fbbbb75951decfb6
+      internalID: 1162353411
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Platform3_1
+      name: Platform2_1
       rect:
         serializedVersion: 2
-        x: 128
+        x: 628
         y: 224
         width: 48
-        height: 11
+        height: 8
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 5e066c434df5ff170800000000000000
-      internalID: 8214389610370195685
+      spriteID: 58abe946ddd33d343bdd8802ec2a1549
+      internalID: -911500131
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Platform3_2
+      name: Platform2_2
       rect:
         serializedVersion: 2
-        x: 15
-        y: 207
-        width: 34
-        height: 12
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 4a8112dd291ddd660800000000000000
-      internalID: 7412310990427068580
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Platform3_3
-      rect:
-        serializedVersion: 2
-        x: 63
-        y: 207
-        width: 34
-        height: 12
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 745776b1e2a8da820800000000000000
-      internalID: 2931150863120954695
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Platform3_4
-      rect:
-        serializedVersion: 2
-        x: 131
+        x: 516
         y: 208
-        width: 45
-        height: 13
+        width: 32
+        height: 10
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: fe3c7d71593916e10800000000000000
-      internalID: 2189193162438198255
+      spriteID: 27a01efeed3469c49bab6c7b9a6b0098
+      internalID: 48063920
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Platform3_5
+      name: Platform2_3
       rect:
         serializedVersion: 2
-        x: 15
-        y: 191
-        width: 34
-        height: 12
+        x: 564
+        y: 208
+        width: 32
+        height: 10
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: c7e7ea2b0d69cfe30800000000000000
-      internalID: 4538668347577761404
+      spriteID: 65f344b14701e634681786fec9d1290e
+      internalID: 296733640
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Platform3_6
+      name: Platform2_4
       rect:
         serializedVersion: 2
-        x: 128
+        x: 628
+        y: 208
+        width: 48
+        height: 10
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5065e4365566bea41b2dad44536d1458
+      internalID: 2048183812
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Platform2_5
+      rect:
+        serializedVersion: 2
+        x: 516
+        y: 192
+        width: 32
+        height: 10
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 682508da6bedf164a895fa8b760593f5
+      internalID: 151719437
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Platform2_6
+      rect:
+        serializedVersion: 2
+        x: 628
         y: 192
         width: 48
-        height: 11
+        height: 8
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 6799f9ce56fbafed0800000000000000
-      internalID: -2379379008629401226
+      spriteID: 2bbdddd6ef307ff4f8d58d0a39ba661b
+      internalID: -324788996
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Platform3_7
+      name: Platform2_7
       rect:
         serializedVersion: 2
-        x: 15
-        y: 175
-        width: 98
-        height: 12
+        x: 516
+        y: 176
+        width: 96
+        height: 10
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: f9d9e33ad42784e40800000000000000
-      internalID: 5640884211058384287
+      spriteID: 24075a89d1dcb034880744771d43ba28
+      internalID: 708151334
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Platform3_8
+      name: Platform2_8
       rect:
         serializedVersion: 2
-        x: 128
+        x: 628
         y: 176
         width: 48
-        height: 13
+        height: 9
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: f35bed9d9e1cd9750800000000000000
-      internalID: 6313415462770095423
+      spriteID: d1f63cd51ea155c4fac4ee14fbae768f
+      internalID: 1962129044
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Platform3_9
+      name: Platform2_9
       rect:
         serializedVersion: 2
-        x: 128
+        x: 628
         y: 160
         width: 48
-        height: 11
+        height: 8
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: d1585d96bf135e750800000000000000
-      internalID: 6333523406848623901
+      spriteID: 7e3f8924d442e9a48bb29ecb948de1b8
+      internalID: 1507894471
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Platform3_10
+      name: Platform2_10
       rect:
         serializedVersion: 2
-        x: 128
+        x: 628
         y: 144
         width: 48
-        height: 13
+        height: 10
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 2ff26b508538b0ea0800000000000000
-      internalID: -5905482072290086926
+      spriteID: 17e0914f4ece8ab41bce6ab1aa82ffb7
+      internalID: -826356466
       vertices: []
       indices: 
       edges: []
@@ -396,19 +396,21 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     spriteCustomMetadata:
-      entries: []
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":64.0,"y":64.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":0,"keepEmptyRects":false,"isAlternate":false}'
     nameFileIdTable:
-      Platform3_0: -6080341624326747580
-      Platform3_1: 8214389610370195685
-      Platform3_10: -5905482072290086926
-      Platform3_2: 7412310990427068580
-      Platform3_3: 2931150863120954695
-      Platform3_4: 2189193162438198255
-      Platform3_5: 4538668347577761404
-      Platform3_6: -2379379008629401226
-      Platform3_7: 5640884211058384287
-      Platform3_8: 6313415462770095423
-      Platform3_9: 6333523406848623901
+      Platform2_0: 1162353411
+      Platform2_1: -911500131
+      Platform2_10: -826356466
+      Platform2_2: 48063920
+      Platform2_3: 296733640
+      Platform2_4: 2048183812
+      Platform2_5: 151719437
+      Platform2_6: -324788996
+      Platform2_7: 708151334
+      Platform2_8: 1962129044
+      Platform2_9: 1507894471
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
