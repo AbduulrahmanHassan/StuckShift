@@ -49,6 +49,16 @@ public class KeyBackgroundGenerator : MonoBehaviour
     [Tooltip("Offset every other row by half a cell, like a real keyboard. Off = straight grid.")]
     [SerializeField] private bool staggerRows = false;
 
+    [Header("Density (far -> near). One layer uses the near value.")]
+    [Tooltip("Chance a grid cell gets a key. 1 = every cell filled, 0.5 = about half empty, 0 = none.")]
+    [SerializeField, Range(0f, 1f)] private float farFill = 0.6f;
+    [SerializeField, Range(0f, 1f)] private float nearFill = 0.6f;
+    [Tooltip("Largest run of empty cells allowed in a row. Stops big holes. 0 = no limit.")]
+    [SerializeField, Min(0)] private int maxEmptyInARow = 3;
+    [Tooltip("Pick a different layout every game start. Untick to keep the same layout using the seed.")]
+    [SerializeField] private bool useRandomSeed = true;
+    [SerializeField] private int seed = 12345;
+
     [Header("Parallax (far -> near)")]
     [Tooltip("How much a layer follows the camera. 1 = glued to the screen, 0 = fixed in the world.")]
     [SerializeField, Range(0f, 1f)] private float farFollow = 0.92f;
@@ -130,6 +140,9 @@ public class KeyBackgroundGenerator : MonoBehaviour
             float scale = Mathf.Lerp(farScale, nearScale, t);
             float spacing = Mathf.Lerp(farSpacing, nearSpacing, t);
             Color layerColor = Color.Lerp(far, near, t);
+            float fill = Mathf.Lerp(farFill, nearFill, t);
+            int layerSeed = (useRandomSeed ? Random.Range(int.MinValue, int.MaxValue) : seed) + i * 7919;
+            var rng = new System.Random(layerSeed);
 
             float cell = Mathf.Max(0.1f, baseSize * scale * spacing);
             if (snapToPixelsPerUnit > 0f)
@@ -163,8 +176,18 @@ public class KeyBackgroundGenerator : MonoBehaviour
                 float y = (rows - r - 0.5f) * cell;
 
                 int c = 0;
+                int emptyRun = 0;
                 while (c < cols)
                 {
+                    // Leave some cells empty. A limit on the empty run stops large holes.
+                    bool forced = maxEmptyInARow > 0 && emptyRun >= maxEmptyInARow;
+                    if (!forced && rng.NextDouble() >= fill)
+                    {
+                        emptyRun++;
+                        c++;
+                        continue;
+                    }
+
                     Sprite sprite = null;
                     int span = 1;
 
@@ -205,6 +228,7 @@ public class KeyBackgroundGenerator : MonoBehaviour
 
                     layer.keys.Add(new Key { tf = go.transform, local = new Vector2(x, y) });
                     c += span;
+                    emptyRun = 0;
                 }
             }
 
