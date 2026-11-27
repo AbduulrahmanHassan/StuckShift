@@ -8,7 +8,7 @@ namespace StuckShift.UI
 {
     public sealed class DeathCardController : MonoBehaviour
     {
-        private const string PROMPT_TEXT = "Press Shift to stick again";
+        private const string PROMPT_TEXT = "to stick again";
 
         [Header("Root")]
         [Tooltip("The visual child container that gets toggled. Do NOT assign the component's own GameObject.")]
@@ -171,12 +171,12 @@ namespace StuckShift.UI
         {
             if (floorResultText != null)
             {
-                floorResultText.SetText("Floors: {0}", floor);
+                floorResultText.SetText("{0}", floor);
             }
 
             if (multiplierResultText != null)
             {
-                multiplierResultText.SetText("Multiplier: x{0}", multiplier);
+                multiplierResultText.SetText("x{0}", multiplier);
             }
 
             if (scoreResultText != null)
