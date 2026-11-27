@@ -22,9 +22,22 @@ public class GeneratorSettings : ScriptableObject
     [Min(0f)]
     public float risingSpeedIncreasePerZone = 0.25f;
 
-    [Tooltip("The rising floor never moves faster than this.")]
+    [Tooltip("Zone progression never makes the floor faster than this. " +
+             "Accepted gambles multiply on top of it and CAN go past it.")]
     [Min(0f)]
     public float maxRisingSpeed = 2f;
+
+
+    [Header("SHIFT GAMBLE")]
+
+    [Tooltip("A gamble starts the first time the player reaches every Nth floor (100, 200, ...).")]
+    [Min(1)]
+    public int gambleEveryFloors = 100;
+
+    [Tooltip("Each accepted gamble adds one permanent tier. Rising speed is multiplied by " +
+             "(1 + tiers x this). 0.15 = +15% per accepted gamble. No cap.")]
+    [Min(0f)]
+    public float gambleSpeedBonusPerTier = 0.15f;
 
     [Header("PLAYFIELD")]
 

@@ -34,6 +34,9 @@ namespace StuckShift.Shared
         /// <summary>Fired when the loosen beat ends.</summary>
         public static event Action LoosenEnded;
 
+        /// <summary>Fired when the combo multiplier changes. int = combo multiplier (1 = no combo).</summary>
+        public static event Action<int> ComboChanged;
+
         /// <summary>Fired when the player dies. (floor, multiplier, finalScore)</summary>
         public static event Action<int, int, int> PlayerDied;
 
@@ -51,6 +54,7 @@ namespace StuckShift.Shared
         public static void RaiseGambleIgnored() => GambleIgnored?.Invoke();
         public static void RaiseLoosenStarted() => LoosenStarted?.Invoke();
         public static void RaiseLoosenEnded() => LoosenEnded?.Invoke();
+        public static void RaiseComboChanged(int comboMultiplier) => ComboChanged?.Invoke(comboMultiplier);
         public static void RaisePlayerDied(int floor, int multiplier, int finalScore) => PlayerDied?.Invoke(floor, multiplier, finalScore);
         public static void RaiseRestartRequested() => RestartRequested?.Invoke();
         public static void RaiseSfxRequested(string id) => SfxRequested?.Invoke(id);
