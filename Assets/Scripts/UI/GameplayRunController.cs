@@ -194,6 +194,12 @@ namespace StuckShift.UI
             int multiplier = ScoreManager.Instance != null ? ScoreManager.Instance.CurrentMultiplier : 1;
             int finalScore = highestFloor * multiplier;
             GameEvents.RaisePlayerDied(highestFloor, multiplier, finalScore);
+
+            // Hide the player and stop all input/movement until the scene restarts.
+            if (playerMotor != null)
+            {
+                playerMotor.gameObject.SetActive(false);
+            }
         }
 
         private void OnRestartRequested()
