@@ -56,6 +56,11 @@ public class PlayfieldWalls : MonoBehaviour
     [Tooltip("Shift where the wall changes zone, in world units (negative = earlier / lower).")]
     [SerializeField] private float zoneBoundaryOffsetY = 0f;
 
+    [Header("PALETTE LINK (optional)")]
+    [Tooltip("Drag in your KeyBackgroundGenerator. The walls then take their colour from its current palette, " +
+             "and recolour together with the keys and camera background whenever the palette changes.")]
+    [SerializeField] private KeyBackgroundGenerator paletteSource;
+
     [Header("DIMENSIONS")]
     [SerializeField] private float wallThickness = 0.5f;
     [SerializeField] private float wallHeight = 40f;
@@ -64,7 +69,11 @@ public class PlayfieldWalls : MonoBehaviour
     {
         public GameObject go;
         public GameObject prefab;
+        public SpriteRenderer sr;
     }
+
+    private bool hasPaletteTint;
+    private Color paletteTint = Color.white;
 
     private Transform leftWall;
     private Transform rightWall;
@@ -117,6 +126,43 @@ public class PlayfieldWalls : MonoBehaviour
         }
 
         UpdateWalls();
+
+        if (paletteSource != null)
+        {
+            paletteSource.PaletteChanged += OnPaletteChanged;
+
+            // The generator may already have picked its palette before this Start ran.
+            if (paletteSource.CurrentPalette != null)
+                OnPaletteChanged(paletteSource.CurrentPalette);
+        }
+    }
+
+    private void OnDestroy()
+    {
+        if (paletteSource != null)
+            paletteSource.PaletteChanged -= OnPaletteChanged;
+    }
+
+    /// <summary>Recolours the walls (base walls and every zone segment) with the palette's wall colour.</summary>
+    private void OnPaletteChanged(KeyColorPalette palette)
+    {
+        if (palette == null || !palette.tintWalls)
+            return;
+
+        hasPaletteTint = true;
+        paletteTint = palette.wallColor;
+
+        TintRenderer(leftWall != null ? leftWall.GetComponent<SpriteRenderer>() : null);
+        TintRenderer(rightWall != null ? rightWall.GetComponent<SpriteRenderer>() : null);
+
+        foreach (Segment s in leftSegments.Values) TintRenderer(s.sr);
+        foreach (Segment s in rightSegments.Values) TintRenderer(s.sr);
+    }
+
+    private void TintRenderer(SpriteRenderer renderer)
+    {
+        if (renderer != null && hasPaletteTint)
+            renderer.color = paletteTint;
     }
 
     private void LateUpdate()
@@ -331,7 +377,11 @@ public class PlayfieldWalls : MonoBehaviour
         go.transform.localScale = scale;
 
         go.SetActive(true);
-        return new Segment { go = go, prefab = prefab };
+
+        SpriteRenderer segmentRenderer = go.GetComponentInChildren<SpriteRenderer>();
+        TintRenderer(segmentRenderer); // new segments pick up the current palette colour
+
+        return new Segment { go = go, prefab = prefab, sr = segmentRenderer };
     }
 
     private void Release(Segment segment)

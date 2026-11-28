@@ -16,6 +16,12 @@ public class KeyColorPalette : ScriptableObject
     [Tooltip("Colour of the nearest layer (usually lighter).")]
     public Color nearColor = new Color(0.50f, 0.56f, 0.85f, 1f);
 
+    [Header("Walls")]
+    [Tooltip("Also recolour the playfield walls with this palette (needs PlayfieldWalls linked to the generator).")]
+    public bool tintWalls = true;
+    [Tooltip("Colour applied to the wall sprites. White keeps the sprite's own colours.")]
+    public Color wallColor = new Color(0.20f, 0.22f, 0.42f, 1f);
+
     [Header("Camera")]
     [Tooltip("Also change the camera's background colour to match. " +
              "The camera needs Clear Flags = Solid Color to show it.")]

@@ -13,7 +13,9 @@ MonoBehaviour:
   m_Name: KeyColorPalette
   m_EditorClassIdentifier: Assembly-CSharp::KeyColorPalette
   paletteName: New Palette
-  farColor: {r: 0.01762191, g: 0.02979705, b: 0.16981131, a: 1}
-  nearColor: {r: 0.07866854, g: 0.20600434, b: 0.4792453, a: 1}
-  overrideCameraBackground: 0
-  cameraBackground: {r: 0.04, g: 0.05, b: 0.11, a: 1}
+  farColor: {r: 0, g: 0, b: 0, a: 1}
+  nearColor: {r: 0.05766463, g: 0.15230466, b: 0.335849, a: 1}
+  tintWalls: 1
+  wallColor: {r: 0.34901962, g: 0.3669305, b: 0.5647059, a: 1}
+  overrideCameraBackground: 1
+  cameraBackground: {r: 0.06945726, g: 0.0627451, b: 0.11764706, a: 1}

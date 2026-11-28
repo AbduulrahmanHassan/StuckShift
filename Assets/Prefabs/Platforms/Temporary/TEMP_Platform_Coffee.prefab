@@ -86,7 +86,7 @@ SpriteRenderer:
   m_SortingLayer: 2
   m_SortingOrder: -25
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 121728746, guid: 06556ba343cbbc94784fa8c2ecc184c5, type: 3}
+  m_Sprite: {fileID: 1249558608, guid: 06556ba343cbbc94784fa8c2ecc184c5, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -134,7 +134,7 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 0.75, y: 0.171875}
+    oldSize: {x: 0.75, y: 0.125}
     newSize: {x: 1, y: 1}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -173,7 +173,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 50e3488ef9c92ae4f981135df7a01ae8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlatformPrefab
-  platformThickness: 3
+  platformThickness: 2.5
   spriteRenderer: {fileID: 4577309422072731962}
   platformCollider: {fileID: 5202424693762997871}
   floorMarker: {fileID: -7273530687924581161}
@@ -189,10 +189,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2eaffe02f44a5db45a058febd5a61eed, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlatformSpriteVariety
-  target: {fileID: 0}
+  target: {fileID: 4577309422072731962}
   variants:
-  - {fileID: 121728746, guid: 06556ba343cbbc94784fa8c2ecc184c5, type: 3}
-  - {fileID: -2379379008629401226, guid: 4d74758d542a23d4ca64cfcfd6f84dec, type: 3}
+  - {fileID: 1249558608, guid: 06556ba343cbbc94784fa8c2ecc184c5, type: 3}
+  - {fileID: -324788996, guid: 4d74758d542a23d4ca64cfcfd6f84dec, type: 3}
   allowFlipX: 1
   brightnessJitter: 0
   debugLog: 0
