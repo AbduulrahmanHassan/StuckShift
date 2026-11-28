@@ -22,8 +22,25 @@ namespace StuckShift.UI
         [Tooltip("If the player falls this far below their highest platform, they die.")]
         [SerializeField] private float fallDeathThreshold = 6f;
 
+        [Header("Combo (Icy Tower style)")]
+        [Tooltip("A landing that climbs at least this many floors is a combo jump.")]
+        [SerializeField, Min(2)] private int comboMinFloors = 2;
+
+        [Tooltip("The combo breaks if no combo jump lands within this many seconds.")]
+        [SerializeField, Min(0.5f)] private float comboTimeout = 3f;
+
+        [Tooltip("The combo multiplier never goes above this.")]
+        [SerializeField, Min(2)] private int maxComboMultiplier = 10;
+
         private Collider2D playerCollider;
         private int highestFloor;
+
+        // Combo state
+        private int lastLandedFloor = -1;     // the starting platform is floor -1
+        private int comboJumps;               // consecutive combo jumps in the current chain
+        private int comboMultiplier = 1;      // x1 = no combo
+        private float comboTimer;
+        private bool gamblePaused;
         private string currentZone = "Clean";
         private float highestLandedY;
         private bool isDead;
@@ -38,13 +55,24 @@ namespace StuckShift.UI
         {
             PlayerGameplayEvents.Landed += OnPlayerLanded;
             GameEvents.RestartRequested += OnRestartRequested;
+            GameEvents.GambleStarted += OnGambleStarted;
+            GameEvents.GambleAccepted += OnGambleEnded;
+            GameEvents.GambleIgnored += OnGambleIgnored;
         }
 
         private void OnDisable()
         {
             PlayerGameplayEvents.Landed -= OnPlayerLanded;
             GameEvents.RestartRequested -= OnRestartRequested;
+            GameEvents.GambleStarted -= OnGambleStarted;
+            GameEvents.GambleAccepted -= OnGambleEnded;
+            GameEvents.GambleIgnored -= OnGambleIgnored;
         }
+
+        // The combo timer waits while the gamble countdown has everything frozen.
+        private void OnGambleStarted() => gamblePaused = true;
+        private void OnGambleEnded(int newMultiplier) => gamblePaused = false;
+        private void OnGambleIgnored() => gamblePaused = false;
 
         private void Start()
         {
@@ -62,6 +90,7 @@ namespace StuckShift.UI
             if (!runStarted || isDead || playerMotor == null) return;
 
             CheckFallDeath();
+            UpdateComboTimer();
         }
 
         /// <summary>
@@ -82,6 +111,9 @@ namespace StuckShift.UI
                 highestLandedY = playerFeetY;
             }
 
+            // Combo first, so this landing's floors are scored with the right multiplier.
+            UpdateCombo(landedFloor);
+
             // Only fire events if the player reaches a new highest floor.
             if (landedFloor <= highestFloor) return;
 
@@ -89,6 +121,51 @@ namespace StuckShift.UI
             GameEvents.RaiseFloorChanged(highestFloor);
 
             UpdateZone(highestFloor);
+        }
+
+        // ---------- Combo ----------
+
+        /// <summary>
+        /// Icy Tower rules: consecutive landings that each climb comboMinFloors+ floors build a chain.
+        /// 1st combo jump starts the chain (x1), 2nd = x2, 3rd = x3 ... up to maxComboMultiplier.
+        /// A landing that climbs less (or goes down) ends the chain.
+        /// </summary>
+        private void UpdateCombo(int landedFloor)
+        {
+            int climbed = landedFloor - lastLandedFloor;
+            lastLandedFloor = landedFloor;
+
+            if (climbed >= comboMinFloors)
+            {
+                comboJumps++;
+                comboTimer = comboTimeout;
+            }
+            else
+            {
+                comboJumps = 0;
+            }
+
+            SetComboMultiplier(comboJumps >= 2 ? Mathf.Min(comboJumps, maxComboMultiplier) : 1);
+        }
+
+        private void UpdateComboTimer()
+        {
+            if (comboJumps == 0 || gamblePaused) return;
+
+            comboTimer -= Time.deltaTime;
+            if (comboTimer <= 0f)
+            {
+                comboJumps = 0;
+                SetComboMultiplier(1);
+            }
+        }
+
+        private void SetComboMultiplier(int multiplier)
+        {
+            if (multiplier == comboMultiplier) return;
+
+            comboMultiplier = multiplier;
+            GameEvents.RaiseComboChanged(comboMultiplier);
         }
 
         /// <summary>
@@ -191,8 +268,15 @@ namespace StuckShift.UI
             if (isDead) return;
 
             isDead = true;
-            int multiplier = ScoreManager.Instance != null ? ScoreManager.Instance.CurrentMultiplier : 1;
-            int finalScore = highestFloor * multiplier;
+
+            // End any running combo; points it earned are already banked.
+            comboJumps = 0;
+            SetComboMultiplier(1);
+
+            // Final score comes from ScoreManager, which banks combo bonus as you climb.
+            ScoreManager score = ScoreManager.Instance;
+            int multiplier = score != null ? score.GambleMultiplier : 1;
+            int finalScore = score != null ? score.CurrentProduct : highestFloor;
             GameEvents.RaisePlayerDied(highestFloor, multiplier, finalScore);
 
             // Hide the player and stop all input/movement until the scene restarts.
@@ -212,6 +296,11 @@ namespace StuckShift.UI
             highestFloor = 0;
             currentZone = "Clean";
             highestLandedY = GetPlayerFeetY();
+            lastLandedFloor = -1;
+            comboJumps = 0;
+            comboMultiplier = 1;
+            comboTimer = 0f;
+            gamblePaused = false;
             isDead = false;
             runStarted = false;
         }

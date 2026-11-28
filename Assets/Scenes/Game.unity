@@ -1556,7 +1556,7 @@ MonoBehaviour:
   settings: {fileID: 11400000, guid: 72ae02009eb58e24faad512ffa147386, type: 2}
   player: {fileID: 1273746786}
   generator: {fileID: 721516842}
-  useDebugTier: 1
+  useDebugTier: 0
   debugTier: 0
   showDebugOverlay: 1
 --- !u!4 &879246284
@@ -2606,6 +2606,53 @@ Transform:
   - {fileID: 1819346778}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1362567614
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1362567616}
+  - component: {fileID: 1362567615}
+  m_Layer: 0
+  m_Name: ShiftGamble
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1362567615
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1362567614}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb54db65089b3564b88edef19183b975, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShiftGambleController
+  settings: {fileID: 11400000, guid: 87c9948327315d14b8c68610fcdc3018, type: 2}
+  uiSettings: {fileID: 11400000, guid: e1f827d092246b149b27521ca2b047bf, type: 2}
+  player: {fileID: 1273746786}
+--- !u!4 &1362567616
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1362567614}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1412464237
 GameObject:
   m_ObjectHideFlags: 0
@@ -3589,3 +3636,4 @@ SceneRoots:
   - {fileID: 1412464238}
   - {fileID: 1329285670}
   - {fileID: 901114840}
+  - {fileID: 1362567616}

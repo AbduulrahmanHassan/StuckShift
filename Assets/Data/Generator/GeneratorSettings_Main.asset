@@ -13,6 +13,11 @@ MonoBehaviour:
   m_Name: GeneratorSettings_Main
   m_EditorClassIdentifier: Assembly-CSharp::GeneratorSettings
   movementSettings: {fileID: 0}
+  initialRisingSpeed: 0.5
+  risingSpeedIncreasePerZone: 0.25
+  maxRisingSpeed: 2
+  gambleEveryFloors: 20
+  gambleSpeedBonusPerTier: 0.15
   worldWidth: 10
   minPlatformWidth: 2
   maxPlatformWidth: 3.5

@@ -32,7 +32,10 @@ public class RisingFloorHazard : MonoBehaviour
     private ContactFilter2D overlapFilter;
 
     private float currentSpeed;
-    private bool isStopped;
+    private int currentFloor;
+    private int gambleTier;     // +1 per accepted gamble, never resets during a run
+    private bool isStopped;     // player died
+    private bool isPaused;      // gamble countdown running
 
     /// <summary>Current rising speed in units per second (read-only, for debugging/UI).</summary>
     public float CurrentSpeed => currentSpeed;
@@ -57,7 +60,7 @@ public class RisingFloorHazard : MonoBehaviour
             return;
         }
 
-        currentSpeed = GetSpeedForFloor(0);
+        UpdateSpeed();
     }
 
     private void OnEnable()
@@ -65,6 +68,9 @@ public class RisingFloorHazard : MonoBehaviour
         GameEvents.RunStarted += OnRunStarted;
         GameEvents.FloorChanged += OnFloorChanged;
         GameEvents.PlayerDied += OnPlayerDied;
+        GameEvents.GambleStarted += OnGambleStarted;
+        GameEvents.GambleAccepted += OnGambleAccepted;
+        GameEvents.GambleIgnored += OnGambleIgnored;
     }
 
     private void OnDisable()
@@ -72,11 +78,15 @@ public class RisingFloorHazard : MonoBehaviour
         GameEvents.RunStarted -= OnRunStarted;
         GameEvents.FloorChanged -= OnFloorChanged;
         GameEvents.PlayerDied -= OnPlayerDied;
+        GameEvents.GambleStarted -= OnGambleStarted;
+        GameEvents.GambleAccepted -= OnGambleAccepted;
+        GameEvents.GambleIgnored -= OnGambleIgnored;
     }
 
     private void Update()
     {
-        if (isStopped) return;
+        // Frozen after death and during the gamble countdown (the choice can't kill).
+        if (isStopped || isPaused) return;
 
         // Move up at a constant speed, independent of the player.
         Vector3 position = transform.position;
@@ -128,7 +138,8 @@ public class RisingFloorHazard : MonoBehaviour
         return 1 + (floor - settings.tutorialFloorCount) / floorsPerZone;
     }
 
-    private float GetSpeedForFloor(int floor)
+    /// <summary>Zone-based speed, capped at maxRisingSpeed.</summary>
+    private float GetZoneSpeed(int floor)
     {
         float speed =
             settings.initialRisingSpeed +
@@ -137,18 +148,49 @@ public class RisingFloorHazard : MonoBehaviour
         return Mathf.Min(speed, settings.maxRisingSpeed);
     }
 
+    /// <summary>
+    /// Zone speed (capped) x gamble bonus (not capped).
+    /// e.g. 2 accepted gambles at +15% each: zoneSpeed x 1.30.
+    /// </summary>
+    private void UpdateSpeed()
+    {
+        float gambleBonus = 1f + gambleTier * settings.gambleSpeedBonusPerTier;
+        currentSpeed = GetZoneSpeed(currentFloor) * gambleBonus;
+    }
+
     // ---------- Event handlers ----------
 
     private void OnFloorChanged(int floor)
     {
         // The counter only ever reports a new HIGHEST floor, so the speed only goes up.
-        currentSpeed = GetSpeedForFloor(floor);
+        currentFloor = floor;
+        UpdateSpeed();
     }
 
     private void OnRunStarted()
     {
         isStopped = false;
-        currentSpeed = GetSpeedForFloor(0);
+        isPaused = false;
+        currentFloor = 0;
+        gambleTier = 0;
+        UpdateSpeed();
+    }
+
+    private void OnGambleStarted()
+    {
+        isPaused = true;
+    }
+
+    private void OnGambleAccepted(int newMultiplier)
+    {
+        gambleTier++;
+        UpdateSpeed();
+        isPaused = false;
+    }
+
+    private void OnGambleIgnored()
+    {
+        isPaused = false;
     }
 
     private void OnPlayerDied(int floor, int multiplier, int finalScore)
