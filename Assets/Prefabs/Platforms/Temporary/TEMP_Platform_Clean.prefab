@@ -133,7 +133,7 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 0.75, y: 0.171875}
+    oldSize: {x: 0.75, y: 0.125}
     newSize: {x: 1, y: 1}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -172,7 +172,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 50e3488ef9c92ae4f981135df7a01ae8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlatformPrefab
-  platformThickness: 3
+  platformThickness: 2.5
   spriteRenderer: {fileID: 4577309422072731962}
   platformCollider: {fileID: 5202424693762997871}
   floorMarker: {fileID: 2598343543037362548}
