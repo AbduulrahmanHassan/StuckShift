@@ -2,6 +2,7 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using TMPro;
+using UnityEngine.UI;
 using StuckShift.Shared;
 
 namespace StuckShift.UI
@@ -22,6 +23,7 @@ namespace StuckShift.UI
         [SerializeField] private TextMeshProUGUI bestScoreResultText;
         [SerializeField] private TextMeshProUGUI bestFloorResultText;
         [SerializeField] private TextMeshProUGUI restartPromptText;
+        [SerializeField] private TextMeshProUGUI leaderboardText;
 
         [Header("Settings")]
         [SerializeField] private UISettings settings;
@@ -34,6 +36,7 @@ namespace StuckShift.UI
         private void Awake()
         {
             InitializeVisibility();
+            EnsureLeaderboardView();
         }
 
         private void OnEnable()
@@ -116,6 +119,57 @@ namespace StuckShift.UI
             }
 
             SetContentVisible(false);
+        }
+
+        private void EnsureLeaderboardView()
+        {
+            if (leaderboardText != null || cardRoot == null)
+            {
+                return;
+            }
+
+            Transform existing = cardRoot.transform.Find("LeaderboardText");
+            if (existing != null)
+            {
+                leaderboardText = existing.GetComponent<TextMeshProUGUI>();
+                if (leaderboardText != null)
+                {
+                    return;
+                }
+            }
+
+            GameObject panel = new GameObject("LeaderboardPanel", typeof(RectTransform), typeof(Image));
+            panel.transform.SetParent(cardRoot.transform, false);
+
+            var panelRect = (RectTransform)panel.transform;
+            panelRect.anchorMin = new Vector2(1f, 0.5f);
+            panelRect.anchorMax = new Vector2(1f, 0.5f);
+            panelRect.pivot = new Vector2(0f, 0.5f);
+            panelRect.anchoredPosition = new Vector2(40f, 0f);
+            panelRect.sizeDelta = new Vector2(380f, 520f);
+
+            Image panelImage = panel.GetComponent<Image>();
+            panelImage.color = new Color(0.06f, 0.06f, 0.09f, 0.92f);
+            panelImage.raycastTarget = false;
+
+            GameObject textObject = new GameObject("LeaderboardText", typeof(RectTransform), typeof(TextMeshProUGUI));
+            textObject.transform.SetParent(panel.transform, false);
+
+            var textRect = (RectTransform)textObject.transform;
+            textRect.anchorMin = Vector2.zero;
+            textRect.anchorMax = Vector2.one;
+            textRect.offsetMin = new Vector2(18f, 18f);
+            textRect.offsetMax = new Vector2(-18f, -18f);
+
+            leaderboardText = textObject.GetComponent<TextMeshProUGUI>();
+            leaderboardText.fontSize = 24f;
+            leaderboardText.enableAutoSizing = true;
+            leaderboardText.fontSizeMin = 16f;
+            leaderboardText.fontSizeMax = 28f;
+            leaderboardText.alignment = TextAlignmentOptions.TopLeft;
+            leaderboardText.color = Color.white;
+            leaderboardText.raycastTarget = false;
+            leaderboardText.text = string.Empty;
         }
 
         private void SetContentVisible(bool visible)
@@ -201,6 +255,47 @@ namespace StuckShift.UI
             {
                 restartPromptText.text = PROMPT_TEXT;
             }
+
+            if (leaderboardText != null)
+            {
+                leaderboardText.text = BuildLeaderboardText();
+            }
+        }
+
+        private static string BuildLeaderboardText()
+        {
+            var entries = LeaderboardStore.GetEntries();
+            if (entries == null || entries.Count == 0)
+            {
+                return "Leaderboard\n\nNo runs yet.";
+            }
+
+            int highlightRank = LeaderboardStore.LastSubmittedRank;
+            System.Text.StringBuilder sb = new System.Text.StringBuilder(512);
+            sb.Append("Leaderboard\n\n");
+
+            for (int i = 0; i < entries.Count; i++)
+            {
+                var entry = entries[i];
+                bool isHighlighted = highlightRank == i + 1;
+                sb.Append(isHighlighted ? "> " : "  ");
+                sb.Append(i + 1);
+                sb.Append(". ");
+                sb.Append(entry.username);
+                sb.Append("  ");
+                sb.Append(entry.score);
+                sb.Append("  floor ");
+                sb.Append(entry.floor);
+                sb.Append("  x");
+                sb.Append(entry.multiplier);
+                if (isHighlighted)
+                {
+                    sb.Append("  new");
+                }
+                sb.Append('\n');
+            }
+
+            return sb.ToString().TrimEnd();
         }
     }
 }
