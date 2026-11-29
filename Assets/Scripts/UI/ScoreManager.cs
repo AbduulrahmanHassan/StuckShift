@@ -41,6 +41,7 @@ namespace StuckShift.UI
         public int CurrentProduct => (CurrentFloor + ComboBonusFloors) * GambleMultiplier;
         public int BestScore { get; private set; }
         public int BestFloor { get; private set; }
+        public int LastLeaderboardRank => LeaderboardStore.LastSubmittedRank;
 
         /// <summary>Fired after any score-related change so HUD/UI can refresh.</summary>
         public static event Action ScoreUpdated;
@@ -101,6 +102,7 @@ namespace StuckShift.UI
             BestFloor = 0;
             PlayerPrefs.DeleteKey(BEST_SCORE_KEY);
             PlayerPrefs.DeleteKey(BEST_FLOOR_KEY);
+            LeaderboardStore.Clear();
             PlayerPrefs.Save();
             ScoreUpdated?.Invoke();
         }
@@ -152,6 +154,8 @@ namespace StuckShift.UI
 
         private void OnPlayerDied(int floor, int multiplier, int finalScore)
         {
+            LeaderboardStore.SubmitRun(LeaderboardStore.GetCurrentUsername(), finalScore, floor, multiplier);
+
             bool changed = false;
 
             if (finalScore > BestScore)
