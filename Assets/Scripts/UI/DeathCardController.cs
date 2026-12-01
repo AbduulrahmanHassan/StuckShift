@@ -24,14 +24,25 @@ namespace StuckShift.UI
         [SerializeField] private TextMeshProUGUI bestFloorResultText;
         [SerializeField] private TextMeshProUGUI restartPromptText;
         [SerializeField] private TextMeshProUGUI leaderboardText;
+        [Tooltip("Shows the 'Press Esc' hint for going back to the main menu.")]
+        [SerializeField] private TextMeshProUGUI menuPromptText;
 
         [Header("Settings")]
         [SerializeField] private UISettings settings;
 
+        [Header("Back to main menu")]
+        [SerializeField] private string mainMenuSceneName = "MainMenu";
+        [SerializeField] private string menuPromptMessage = "Press \"Esc\" back to main menu";
+        [Tooltip("Fade out when going back to the main menu (uses SceneFader).")]
+        [SerializeField] private bool fadeToMainMenu = true;
+
         private bool isWaitingForRestart;
+        private bool isLeaving;
         private Coroutine showRoutine;
 
-        public bool IsVisible => isWaitingForRestart;
+        /// <summary>True from the moment the player dies (also during the short delay before the card shows),
+        /// so the pause menu never opens on Esc after death.</summary>
+        public bool IsVisible => isWaitingForRestart || showRoutine != null;
 
         private void Awake()
         {
@@ -195,6 +206,12 @@ namespace StuckShift.UI
                 return;
             }
 
+            if (keyboard.escapeKey.wasPressedThisFrame)
+            {
+                GoToMainMenu();
+                return;
+            }
+
             bool shiftPressed = keyboard.leftShiftKey.wasPressedThisFrame ||
                                keyboard.rightShiftKey.wasPressedThisFrame;
 
@@ -204,6 +221,26 @@ namespace StuckShift.UI
                 HideDeathCard();
                 GameEvents.RaiseRestartRequested();
             }
+        }
+
+        private void GoToMainMenu()
+        {
+            if (isLeaving) return;
+
+            if (!Application.CanStreamedLevelBeLoaded(mainMenuSceneName))
+            {
+                Debug.LogError($"DeathCardController: scene '{mainMenuSceneName}' is not in Build Settings.", this);
+                return;
+            }
+
+            isLeaving = true;
+            isWaitingForRestart = false;
+            Time.timeScale = 1f;
+
+            if (fadeToMainMenu)
+                SceneFader.FadeToScene(mainMenuSceneName);
+            else
+                UnityEngine.SceneManagement.SceneManager.LoadScene(mainMenuSceneName);
         }
 
         private IEnumerator ShowDeathCardDelayed(int floor, int multiplier, int finalScore)
@@ -254,6 +291,11 @@ namespace StuckShift.UI
             if (restartPromptText != null)
             {
                 restartPromptText.text = PROMPT_TEXT;
+            }
+
+            if (menuPromptText != null)
+            {
+                menuPromptText.text = menuPromptMessage;
             }
 
             if (leaderboardText != null)

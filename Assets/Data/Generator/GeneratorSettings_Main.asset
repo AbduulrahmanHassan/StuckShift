@@ -30,7 +30,7 @@ MonoBehaviour:
   spawnAheadDistance: 20
   recycleBelowDistance: 15
   maxGenerationAttempts: 30
-  useFixedSeed: 1
+  useFixedSeed: 0
   fixedSeed: 12345
   tutorialFloorCount: 15
   floorsPerZone: 15

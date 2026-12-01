@@ -97,7 +97,8 @@ public class GeneratorSettings : ScriptableObject
 
     [Header("DETERMINISTIC GENERATION")]
 
-    public bool useFixedSeed = true;
+    [Tooltip("Off = a new random layout every run. Turn on only to replay one layout while testing.")]
+    public bool useFixedSeed = false;
 
     public int fixedSeed = 12345;
 
@@ -109,6 +110,27 @@ public class GeneratorSettings : ScriptableObject
 
     [Min(1)]
     public int floorsPerZone = 50;
+
+    [Header("ZONE ORDER")]
+
+    [Tooltip("Zones after the Clean tutorial floors, in this exact order (one stretch of Floors Per Zone each).")]
+    public PlatformZone[] fixedZoneOrder =
+    {
+        PlatformZone.Coffee,
+        PlatformZone.Soda,
+        PlatformZone.Hair,
+        PlatformZone.Crumbs
+    };
+
+    [Tooltip("After the fixed order runs out, each stretch is picked at random from these (never the same zone twice in a row).")]
+    public PlatformZone[] randomZones =
+    {
+        PlatformZone.Coffee,
+        PlatformZone.Soda,
+        PlatformZone.Hair,
+        PlatformZone.Crumbs,
+        PlatformZone.Dust
+    };
 
     [Header("DIFFICULTY PROGRESSION")]
 

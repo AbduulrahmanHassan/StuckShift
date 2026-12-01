@@ -34,6 +34,7 @@ namespace StuckShift.Zones
 
         private float _stepTimer;
         private bool _wasStepping;
+        private bool _isDead;
 
         private void Awake()
         {
@@ -67,6 +68,8 @@ namespace StuckShift.Zones
             PlayerGameplayEvents.SodaLateTakeoff += OnLateTakeoff;
             PlayerGameplayEvents.CrumbSquatStarted += OnCrumbSquat;
             _zones.ZoneStarted += OnZoneStarted;
+            GameEvents.PlayerDied += OnPlayerDied;
+            GameEvents.RunStarted += OnRunStarted;
         }
 
         private void OnDisable()
@@ -78,6 +81,24 @@ namespace StuckShift.Zones
 
             if (_zones != null)
                 _zones.ZoneStarted -= OnZoneStarted;
+            GameEvents.PlayerDied -= OnPlayerDied;
+            GameEvents.RunStarted -= OnRunStarted;
+        }
+
+        // The player object is switched off on death, but its last velocity / grounded state
+        // stay readable, which kept the footstep loop going forever. Stop everything instead.
+        private void OnPlayerDied(int floor, int multiplier, int finalScore)
+        {
+            _isDead = true;
+            _wasStepping = false;
+            if (_voices == null) return;
+            for (int i = 0; i < _voices.Length; i++)
+                if (_voices[i] != null) _voices[i].Stop();
+        }
+
+        private void OnRunStarted()
+        {
+            _isDead = false;
         }
 
         // ------------------------------------------------------------------ build
@@ -152,7 +173,7 @@ namespace StuckShift.Zones
 
         private void UpdateFootsteps()
         {
-            if (!player.IsMovementEnabled || !player.IsGrounded)
+            if (_isDead || !player.isActiveAndEnabled || !player.IsMovementEnabled || !player.IsGrounded)
             {
                 _wasStepping = false;
                 return;
@@ -263,7 +284,7 @@ namespace StuckShift.Zones
         /// <summary>Plays one slot using ITS OWN volume and pitch range, scaled by the SFX slider.</summary>
         private void PlaySfx(SfxSlot slot)
         {
-            if (slot == null || !slot.HasClips) return;
+            if (_isDead || slot == null || !slot.HasClips) return;
 
             AudioClip clip = slot.Pick();
             if (clip == null) return;

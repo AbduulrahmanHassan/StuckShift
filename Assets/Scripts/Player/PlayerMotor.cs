@@ -51,7 +51,22 @@ namespace StuckShift.Player
         public bool IsMovementEnabled
         {
             get => movementEnabled;
-            set => movementEnabled = value;
+            set
+            {
+                if (movementEnabled == value) return;
+                movementEnabled = value;
+
+                // Input pressed just before a freeze (e.g. the gamble countdown) must not fire
+                // when movement comes back: drop the buffered jump and any pending soda takeoff.
+                ClearBufferedInput();
+            }
+        }
+
+        /// <summary>Forget any jump that was pressed but not executed yet.</summary>
+        public void ClearBufferedInput()
+        {
+            _jumpBufferTimer = 0f;
+            _pendingTakeoff = 0f;
         }
 
         public float KeyWidth => settings != null ? settings.KeyWidth : 1f;

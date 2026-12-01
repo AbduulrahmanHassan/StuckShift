@@ -836,7 +836,8 @@ public class PlatformRowGenerator : MonoBehaviour
 
     /// <summary>
     /// Floors 0..tutorialFloorCount-1 are Clean. After that, one zone per
-    /// floorsPerZone floors, chosen from the run seed. A zone never follows itself.
+    /// floorsPerZone floors: first GeneratorSettings.fixedZoneOrder, then random from
+    /// GeneratorSettings.randomZones (seeded by the run). A random zone never follows itself.
     /// Safe for Dev 5 to call for zone order and ranges.
     /// </summary>
     public PlatformZone GetZoneForFloor(int floorIndex)
@@ -851,22 +852,30 @@ public class PlatformRowGenerator : MonoBehaviour
             (floorIndex - settings.tutorialFloorCount) /
             Mathf.Max(1, settings.floorsPerZone);
 
+        PlatformZone[] fixedOrder = settings.fixedZoneOrder;
+        PlatformZone[] pool =
+            settings.randomZones != null && settings.randomZones.Length > 0
+                ? settings.randomZones
+                : StretchZones;
+
         while (zoneSequence.Count <= stretch)
         {
+            // 1. The fixed opening order (Coffee, Soda, Hair, Crumbs by default).
+            if (fixedOrder != null && zoneSequence.Count < fixedOrder.Length)
+            {
+                zoneSequence.Add(fixedOrder[zoneSequence.Count]);
+                continue;
+            }
+
+            // 2. Then random from the pool, never the same zone twice in a row.
             PlatformZone previous =
                 zoneSequence.Count > 0
                     ? zoneSequence[zoneSequence.Count - 1]
                     : PlatformZone.Clean;
 
-            PlatformZone next;
-
-            do
-            {
-                next = StretchZones[
-                    zoneRandom.Next(0, StretchZones.Length)
-                ];
-            }
-            while (next == previous);
+            PlatformZone next = pool[zoneRandom.Next(0, pool.Length)];
+            for (int guard = 0; next == previous && pool.Length > 1 && guard < 32; guard++)
+                next = pool[zoneRandom.Next(0, pool.Length)];
 
             zoneSequence.Add(next);
         }
