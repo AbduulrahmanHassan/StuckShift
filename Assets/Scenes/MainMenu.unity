@@ -4355,6 +4355,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1557894353}
     m_Modifications:
+    - target: {fileID: 166938904491789274, guid: 8d7e85ef8901385458e5bd407344bd50, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: -72.9052
+      objectReference: {fileID: 0}
+    - target: {fileID: 166938904491789274, guid: 8d7e85ef8901385458e5bd407344bd50, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: -1.4057922
+      objectReference: {fileID: 0}
+    - target: {fileID: 166938904491789274, guid: 8d7e85ef8901385458e5bd407344bd50, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -18
+      objectReference: {fileID: 0}
     - target: {fileID: 1081135081297699231, guid: 8d7e85ef8901385458e5bd407344bd50, type: 3}
       propertyPath: m_HorizontalAlignment
       value: 1
@@ -4367,6 +4379,10 @@ PrefabInstance:
       propertyPath: m_HorizontalAlignment
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 5984725737698427954, guid: 8d7e85ef8901385458e5bd407344bd50, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: -6690884272318312119, guid: 2964e4f0c22da214cafe93fd2cad61e2, type: 3}
     - target: {fileID: 6399706561824709173, guid: 8d7e85ef8901385458e5bd407344bd50, type: 3}
       propertyPath: m_HorizontalAlignment
       value: 1

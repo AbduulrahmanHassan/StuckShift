@@ -794,11 +794,11 @@ PlayerSettings:
   captureStartupLogs: {}
   activeInputHandler: 2
   windowsGamepadBackendHint: 0
-  cloudProjectId: 71e28972-bb41-4a9d-a59e-05bba445d7ae
+  cloudProjectId: 9cd26f46-d470-46cc-8d88-475f669d376c
   framebufferDepthMemorylessMode: 0
   qualitySettingsNames: []
   projectName: StuckShift
-  organizationId: abdalrahmanhassan13
+  organizationId: ahmedmahmoud15520034
   cloudEnabled: 0
   legacyClampBlendShapeWeights: 0
   hmiLoadingImage: {fileID: 0}
