@@ -21,6 +21,8 @@ namespace StuckShift.UI
 
         public static int LastSubmittedRank { get; private set; }
 
+        public static bool HasSavedUsername => PlayerPrefs.HasKey(PlayerNameKey);
+
         public static string GetCurrentUsername()
         {
             return LeaderboardModel.NormalizeUsername(PlayerPrefs.GetString(PlayerNameKey, "Player"));

@@ -46,6 +46,12 @@ public class MainMenu : MonoBehaviour
 
     private bool isSwitching;
 
+    [Header("Leaderboard name")]
+    [Tooltip("Name field on the main menu. The name is saved before the game starts.")]
+    [SerializeField] private PlayerNameInput playerNameInput;
+    [Tooltip("If on, Start does nothing until a name is typed (the field gets focus instead).")]
+    [SerializeField] private bool requireName = true;
+
     [Header("Costume")]
     [Tooltip("The menu character (the one with PlayerSkinApplier).")]
     [SerializeField] private PlayerSkinApplier menuPlayer;
@@ -84,6 +90,18 @@ public class MainMenu : MonoBehaviour
             Debug.LogError($"MainMenu: scene '{gameSceneName}' is not in Build Settings or the name is wrong.", this);
             return;
         }
+
+        if (playerNameInput != null)
+        {
+            if (requireName && !playerNameInput.HasName)
+            {
+                playerNameInput.Focus();
+                return;
+            }
+            playerNameInput.SaveCurrent();
+        }
+
+        isSwitching = true; // block other buttons while the scene fades out
         if (fadeIntoGame)
             SceneFader.FadeToScene(gameSceneName);
         else
