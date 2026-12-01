@@ -21,10 +21,27 @@ namespace StuckShift.UI
         public static ScoreManager Instance { get; private set; }
 
         public int CurrentFloor { get; private set; }
-        public int CurrentMultiplier { get; private set; } = 1;
-        public int CurrentProduct => CurrentFloor * CurrentMultiplier;
+
+        /// <summary>From accepted Shift gambles (x1, x2, x4 ...). Permanent for the run.</summary>
+        public int GambleMultiplier { get; private set; } = 1;
+
+        /// <summary>From the current combo chain (x1 = no combo). Temporary.</summary>
+        public int ComboMultiplier { get; private set; } = 1;
+
+        /// <summary>Extra floors earned by climbing during combos. Banked, never lost.</summary>
+        public int ComboBonusFloors { get; private set; }
+
+        /// <summary>What new floors are worth right now (shown on the HUD): gamble x combo.</summary>
+        public int CurrentMultiplier => GambleMultiplier * ComboMultiplier;
+
+        /// <summary>
+        /// Score = (floors + banked combo bonus) x gamble multiplier.
+        /// Each floor climbed during a combo counts comboMultiplier times, and a gamble still doubles everything.
+        /// </summary>
+        public int CurrentProduct => (CurrentFloor + ComboBonusFloors) * GambleMultiplier;
         public int BestScore { get; private set; }
         public int BestFloor { get; private set; }
+        public int LastLeaderboardRank => LeaderboardStore.LastSubmittedRank;
 
         /// <summary>Fired after any score-related change so HUD/UI can refresh.</summary>
         public static event Action ScoreUpdated;
@@ -46,6 +63,7 @@ namespace StuckShift.UI
             GameEvents.RunStarted += OnRunStarted;
             GameEvents.FloorChanged += OnFloorChanged;
             GameEvents.GambleAccepted += OnGambleAccepted;
+            GameEvents.ComboChanged += OnComboChanged;
             GameEvents.PlayerDied += OnPlayerDied;
         }
 
@@ -54,6 +72,7 @@ namespace StuckShift.UI
             GameEvents.RunStarted -= OnRunStarted;
             GameEvents.FloorChanged -= OnFloorChanged;
             GameEvents.GambleAccepted -= OnGambleAccepted;
+            GameEvents.ComboChanged -= OnComboChanged;
             GameEvents.PlayerDied -= OnPlayerDied;
         }
 
@@ -76,11 +95,14 @@ namespace StuckShift.UI
         public void ResetAllScores()
         {
             CurrentFloor = 0;
-            CurrentMultiplier = 1;
+            GambleMultiplier = 1;
+            ComboMultiplier = 1;
+            ComboBonusFloors = 0;
             BestScore = 0;
             BestFloor = 0;
             PlayerPrefs.DeleteKey(BEST_SCORE_KEY);
             PlayerPrefs.DeleteKey(BEST_FLOOR_KEY);
+            LeaderboardStore.Clear();
             PlayerPrefs.Save();
             ScoreUpdated?.Invoke();
         }
@@ -88,7 +110,9 @@ namespace StuckShift.UI
         public void ResetCurrentRun()
         {
             CurrentFloor = 0;
-            CurrentMultiplier = 1;
+            GambleMultiplier = 1;
+            ComboMultiplier = 1;
+            ComboBonusFloors = 0;
             ScoreUpdated?.Invoke();
         }
 
@@ -105,18 +129,33 @@ namespace StuckShift.UI
 
         private void OnFloorChanged(int floor)
         {
+            // Bank the combo bonus for the floors just gained (x3 combo: each floor counts 3 times).
+            int gained = floor - CurrentFloor;
+            if (gained > 0)
+            {
+                ComboBonusFloors += gained * (ComboMultiplier - 1);
+            }
+
             CurrentFloor = floor;
             ScoreUpdated?.Invoke();
         }
 
         private void OnGambleAccepted(int newMultiplier)
         {
-            CurrentMultiplier = newMultiplier;
+            GambleMultiplier = newMultiplier;
+            ScoreUpdated?.Invoke();
+        }
+
+        private void OnComboChanged(int comboMultiplier)
+        {
+            ComboMultiplier = Mathf.Max(1, comboMultiplier);
             ScoreUpdated?.Invoke();
         }
 
         private void OnPlayerDied(int floor, int multiplier, int finalScore)
         {
+            LeaderboardStore.SubmitRun(LeaderboardStore.GetCurrentUsername(), finalScore, floor, multiplier);
+
             bool changed = false;
 
             if (finalScore > BestScore)
