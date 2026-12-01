@@ -84,6 +84,12 @@ public class MainMenu : MonoBehaviour
     {
         RefreshCostumeLabel();
         RefreshLeaderboardText();
+
+        // Sign in to Unity Gaming Services early so the global leaderboard opens fast.
+        _ = StuckShift.UI.OnlineLeaderboard.EnsureSignedInAsync().ContinueWith(t =>
+        {
+            if (t.IsFaulted) Debug.LogWarning("MainMenu: UGS sign-in failed, the leaderboard will use local scores. " + t.Exception?.GetBaseException().Message);
+        });
     }
 
     public void StartGame()

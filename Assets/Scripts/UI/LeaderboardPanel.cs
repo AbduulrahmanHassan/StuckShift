@@ -6,12 +6,15 @@ using UnityEngine;
 
 /// <summary>
 /// Fills the leaderboard's text columns each time the panel is shown.
-/// Reads the same store the game writes to when a run ends (LeaderboardStore),
-/// so names typed in the main menu show up here.
+/// Shows the global (UGS) leaderboard when it is reachable, otherwise the local one
+/// (LeaderboardStore), so it always has something to show offline.
 /// Put this on the leaderboard panel. Any column left empty is skipped.
 /// </summary>
 public class LeaderboardPanel : MonoBehaviour
 {
+    [Tooltip("Show the online (Unity Gaming Services) top list when it can be downloaded.")]
+    [SerializeField] private bool useGlobalLeaderboard = true;
+
     [SerializeField] private TMP_Text rankColumn;
     [SerializeField] private TMP_Text nameColumn;
     [SerializeField] private TMP_Text scoreColumn;
@@ -25,13 +28,26 @@ public class LeaderboardPanel : MonoBehaviour
 
     private void OnEnable()
     {
-        Refresh();
+        OnlineLeaderboard.EntriesChanged += Refresh;
+        Refresh(); // show what we have right away (cached global list or local)
+
+        if (useGlobalLeaderboard)
+            _ = OnlineLeaderboard.RefreshAsync(rows); // redraws via EntriesChanged when it arrives
+    }
+
+    private void OnDisable()
+    {
+        OnlineLeaderboard.EntriesChanged -= Refresh;
     }
 
     public void Refresh()
     {
-        IReadOnlyList<LeaderboardEntry> entries = LeaderboardStore.GetEntries();
+        if (this == null) return; // callback arrived after the panel was destroyed
+
+        bool online = useGlobalLeaderboard && OnlineLeaderboard.HasOnlineData;
+        IReadOnlyList<LeaderboardEntry> entries = online ? OnlineLeaderboard.Entries : LeaderboardStore.GetEntries();
         string me = LeaderboardStore.GetCurrentUsername();
+        string myId = OnlineLeaderboard.PlayerId;
         string highlight = "#" + ColorUtility.ToHtmlStringRGB(currentPlayerColor);
 
         var ranks = new StringBuilder();
@@ -43,7 +59,9 @@ public class LeaderboardPanel : MonoBehaviour
         {
             bool filled = entries != null && i < entries.Count;
             LeaderboardEntry e = filled ? entries[i] : null;
-            bool mine = filled && string.Equals(e.username, me, System.StringComparison.OrdinalIgnoreCase);
+            bool mine = filled && (online
+                ? !string.IsNullOrEmpty(myId) && e.playerId == myId
+                : string.Equals(e.username, me, System.StringComparison.OrdinalIgnoreCase));
 
             AppendCell(ranks, (i + 1).ToString(), mine, highlight);
             AppendCell(names, filled ? e.username : "---", mine, highlight);

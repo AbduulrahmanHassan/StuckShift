@@ -11,6 +11,8 @@ namespace StuckShift.UI
         public int floor;
         public int multiplier;
         public long utcTicks;
+        /// <summary>UGS player id for global (online) entries; empty for local runs.</summary>
+        public string playerId;
     }
 
     /// <summary>

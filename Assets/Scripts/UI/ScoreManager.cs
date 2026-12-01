@@ -156,6 +156,8 @@ namespace StuckShift.UI
         private void OnPlayerDied(int floor, int multiplier, int finalScore)
         {
             LeaderboardStore.SubmitRun(LeaderboardStore.GetCurrentUsername(), finalScore, floor, multiplier);
+            // Global leaderboard (UGS). Fire-and-forget: it never throws and falls back to local when offline.
+            _ = OnlineLeaderboard.SubmitAsync(LeaderboardStore.GetCurrentUsername(), finalScore, floor, multiplier);
 
             bool changed = false;
 
