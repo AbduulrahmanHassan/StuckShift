@@ -265,7 +265,7 @@ namespace StuckShift.Zones
             float scale = Mathf.Lerp(_settings.minFeedbackScale, 1f, _zones.Strength);
 
             v.pitch = Random.Range(set.pitchMin, set.pitchMax);
-            v.volume = Mathf.Clamp01(set.volume * scale);
+            v.volume = Mathf.Clamp01(set.volume * scale * AudioManager.SfxGain);
             v.clip = clip;
             v.Play();
         }
