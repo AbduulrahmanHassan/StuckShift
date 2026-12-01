@@ -116,6 +116,7 @@ public class GeneratorSettings : ScriptableObject
     [Tooltip("Zones after the Clean tutorial floors, in this exact order (one stretch of Floors Per Zone each).")]
     public PlatformZone[] fixedZoneOrder =
     {
+        PlatformZone.Dust,
         PlatformZone.Coffee,
         PlatformZone.Soda,
         PlatformZone.Hair,

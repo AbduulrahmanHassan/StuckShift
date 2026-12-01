@@ -34,6 +34,8 @@ MonoBehaviour:
   fixedSeed: 12345
   tutorialFloorCount: 15
   floorsPerZone: 15
+  fixedZoneOrder: 0300000002000000010000000400000005000000
+  randomZones: 0300000002000000010000000400000005000000
   enableDifficultyProgression: 1
   maxDifficultyVerticalGap: 2
   minPlatformWidthAtMaxDifficulty: 2.1
