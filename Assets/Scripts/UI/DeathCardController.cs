@@ -9,7 +9,13 @@ namespace StuckShift.UI
 {
     public sealed class DeathCardController : MonoBehaviour
     {
-        private const string PROMPT_TEXT = "to stick again";
+        [Header("Texts ({0} = the number; the card art already draws the labels)")]
+        [SerializeField] private string restartPromptMessage = "Press SHIFT to stick again";
+        [SerializeField] private string floorFormat = "{0}";
+        [SerializeField] private string multiplierFormat = "x{0}";
+        [SerializeField] private string scoreFormat = "{0}";
+        [SerializeField] private string bestScoreFormat = "{0}";
+        [SerializeField] private string bestFloorFormat = "{0}";
 
         [Header("Root")]
         [Tooltip("The visual child container that gets toggled. Do NOT assign the component's own GameObject.")]
@@ -262,35 +268,35 @@ namespace StuckShift.UI
         {
             if (floorResultText != null)
             {
-                floorResultText.SetText("{0}", floor);
+                floorResultText.SetText(floorFormat, floor);
             }
 
             if (multiplierResultText != null)
             {
-                multiplierResultText.SetText("x{0}", multiplier);
+                multiplierResultText.SetText(multiplierFormat, multiplier);
             }
 
             if (scoreResultText != null)
             {
-                scoreResultText.SetText("Final Score: {0}", finalScore);
+                scoreResultText.SetText(scoreFormat, finalScore);
             }
 
             if (ScoreManager.Instance != null)
             {
                 if (bestScoreResultText != null)
                 {
-                    bestScoreResultText.SetText("Best Score: {0}", ScoreManager.Instance.BestScore);
+                    bestScoreResultText.SetText(bestScoreFormat, ScoreManager.Instance.BestScore);
                 }
 
                 if (bestFloorResultText != null)
                 {
-                    bestFloorResultText.SetText("Best Floor: {0}", ScoreManager.Instance.BestFloor);
+                    bestFloorResultText.SetText(bestFloorFormat, ScoreManager.Instance.BestFloor);
                 }
             }
 
             if (restartPromptText != null)
             {
-                restartPromptText.text = PROMPT_TEXT;
+                restartPromptText.text = restartPromptMessage;
             }
 
             if (menuPromptText != null)
