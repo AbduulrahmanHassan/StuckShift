@@ -28,76 +28,254 @@ MonoBehaviour:
     accelMult: 1
     takeoffDelay: 0
     postLandSquat: 0
+    step:
+      clips:
+      - {fileID: 8300000, guid: 9764ea307ec407046bac6a670a0be130, type: 3}
+      - {fileID: 8300000, guid: 8968795859290f745910599249c54d26, type: 3}
+      - {fileID: 8300000, guid: b8103c2c95452074d87325221e4baa79, type: 3}
+      volume: 0.7
+      pitchMin: 0.96
+      pitchMax: 1.06
+    jump:
+      clips:
+      - {fileID: 8300000, guid: f937a0516fc5c9a4cbe2aa3bbd55d18d, type: 3}
+      volume: 0.8
+      pitchMin: 0.97
+      pitchMax: 1.05
+    land:
+      clips:
+      - {fileID: 8300000, guid: a812e90124317b040bb3ec533ae0f4b1, type: 3}
+      volume: 0.5
+      pitchMin: 0.7
+      pitchMax: 0.9
+    lateTakeoff:
+      clips: []
+      volume: 0.8
+      pitchMin: 0.98
+      pitchMax: 1.03
+    crumbSquat:
+      clips: []
+      volume: 0.8
+      pitchMin: 0.98
+      pitchMax: 1.03
+    sting:
+      clips: []
+      volume: 0.7
+      pitchMin: 1
+      pitchMax: 1
+    movementVfx: {fileID: 0}
+    particleAmountMultiplier: 1
     stepClips: []
     jumpClips: []
-    landClips:
-    - {fileID: 8300000, guid: a812e90124317b040bb3ec533ae0f4b1, type: 3}
+    landClips: []
     lateTakeoffClips: []
     crumbSquatClips: []
     stingClips: []
     volume: 0.5
     pitchMin: 0.7
     pitchMax: 0.9
-    movementVfx: {fileID: 0}
-    particleAmountMultiplier: 1
+    sfxMigrated: 1
   - zone: 1
     topSpeedMult: 1
     accelMult: 1
     takeoffDelay: 0.12
     postLandSquat: 0
+    step:
+      clips:
+      - {fileID: 8300000, guid: a35e576a2bca5d34f9789439c06a3006, type: 3}
+      - {fileID: 8300000, guid: f0f56e46be226d749b1e2a6983486094, type: 3}
+      - {fileID: 8300000, guid: 0400a700f3370d04fa46cb1526353d28, type: 3}
+      volume: 0.7
+      pitchMin: 0.96
+      pitchMax: 1.06
+    jump:
+      clips:
+      - {fileID: 8300000, guid: f937a0516fc5c9a4cbe2aa3bbd55d18d, type: 3}
+      volume: 0.8
+      pitchMin: 0.97
+      pitchMax: 1.05
+    land:
+      clips:
+      - {fileID: 8300000, guid: 7ad9d26fd15138d458c64f98e2df278f, type: 3}
+      volume: 0.6
+      pitchMin: 0.7
+      pitchMax: 0.9
+    lateTakeoff:
+      clips:
+      - {fileID: 8300000, guid: de46433a0a9be804c87595a7fa5fdebf, type: 3}
+      volume: 0.6
+      pitchMin: 0.7
+      pitchMax: 0.9
+    crumbSquat:
+      clips: []
+      volume: 0.8
+      pitchMin: 0.98
+      pitchMax: 1.03
+    sting:
+      clips:
+      - {fileID: 8300000, guid: 671e40a65a203284896d7fbb5b65bf7f, type: 3}
+      volume: 0.6
+      pitchMin: 0.7
+      pitchMax: 0.9
+    movementVfx: {fileID: 3486847631871152850, guid: 67483f43e56066941b8b71cd5b35af12, type: 3}
+    particleAmountMultiplier: 1
     stepClips: []
     jumpClips: []
-    landClips:
-    - {fileID: 8300000, guid: 7ad9d26fd15138d458c64f98e2df278f, type: 3}
-    lateTakeoffClips:
-    - {fileID: 8300000, guid: de46433a0a9be804c87595a7fa5fdebf, type: 3}
+    landClips: []
+    lateTakeoffClips: []
     crumbSquatClips: []
-    stingClips:
-    - {fileID: 8300000, guid: 671e40a65a203284896d7fbb5b65bf7f, type: 3}
+    stingClips: []
     volume: 0.6
     pitchMin: 0.7
     pitchMax: 0.9
-    movementVfx: {fileID: 3486847631871152850, guid: 67483f43e56066941b8b71cd5b35af12, type: 3}
-    particleAmountMultiplier: 1
+    sfxMigrated: 1
   - zone: 2
     topSpeedMult: 1.2
     accelMult: 1
     takeoffDelay: 0
     postLandSquat: 0
+    step:
+      clips:
+      - {fileID: 8300000, guid: 2f8f3bdfa41669947a72c1c9cb57cae6, type: 3}
+      - {fileID: 8300000, guid: 90d5c712a4d0e974385ba1b8ecb51e0b, type: 3}
+      - {fileID: 8300000, guid: 196492ad2b3f09247b6669c3173b85d8, type: 3}
+      volume: 0.7
+      pitchMin: 0.96
+      pitchMax: 1.06
+    jump:
+      clips:
+      - {fileID: 8300000, guid: f937a0516fc5c9a4cbe2aa3bbd55d18d, type: 3}
+      volume: 0.8
+      pitchMin: 0.97
+      pitchMax: 1.05
+    land:
+      clips:
+      - {fileID: 8300000, guid: ea26d1fb0c251cb43a7356396e0295fa, type: 3}
+      volume: 0.5
+      pitchMin: 0.7
+      pitchMax: 0.9
+    lateTakeoff:
+      clips: []
+      volume: 0.8
+      pitchMin: 0.98
+      pitchMax: 1.03
+    crumbSquat:
+      clips: []
+      volume: 0.8
+      pitchMin: 0.98
+      pitchMax: 1.03
+    sting:
+      clips: []
+      volume: 0.7
+      pitchMin: 1
+      pitchMax: 1
+    movementVfx: {fileID: 2539004892288288170, guid: 45b8299625f34a34babcf4c7ead7637e, type: 3}
+    particleAmountMultiplier: 1
     stepClips: []
     jumpClips: []
-    landClips:
-    - {fileID: 8300000, guid: ea26d1fb0c251cb43a7356396e0295fa, type: 3}
+    landClips: []
     lateTakeoffClips: []
     crumbSquatClips: []
     stingClips: []
     volume: 0.5
     pitchMin: 0.7
     pitchMax: 0.9
-    movementVfx: {fileID: 2539004892288288170, guid: 45b8299625f34a34babcf4c7ead7637e, type: 3}
-    particleAmountMultiplier: 1
+    sfxMigrated: 1
   - zone: 3
     topSpeedMult: 1
     accelMult: 1
     takeoffDelay: 0
     postLandSquat: 0
+    step:
+      clips:
+      - {fileID: 8300000, guid: 9e46723807a424a40b97c7f635453e7c, type: 3}
+      - {fileID: 8300000, guid: 9bfe32986ea62774f9f146d49ffe43a9, type: 3}
+      - {fileID: 8300000, guid: 73ade1f342ccc4e4996b919a3c6c2327, type: 3}
+      volume: 0.7
+      pitchMin: 0.96
+      pitchMax: 1.06
+    jump:
+      clips:
+      - {fileID: 8300000, guid: f937a0516fc5c9a4cbe2aa3bbd55d18d, type: 3}
+      volume: 0.8
+      pitchMin: 0.97
+      pitchMax: 1.05
+    land:
+      clips:
+      - {fileID: 8300000, guid: 3e5a1f2853eca5740aa3d2846976ea5a, type: 3}
+      volume: 0.3
+      pitchMin: 0.7
+      pitchMax: 0.9
+    lateTakeoff:
+      clips: []
+      volume: 0.8
+      pitchMin: 0.98
+      pitchMax: 1.03
+    crumbSquat:
+      clips: []
+      volume: 0.8
+      pitchMin: 0.98
+      pitchMax: 1.03
+    sting:
+      clips: []
+      volume: 0.7
+      pitchMin: 1
+      pitchMax: 1
+    movementVfx: {fileID: 6370911210535196772, guid: 479620502856750468eb4ede0877ba97, type: 3}
+    particleAmountMultiplier: 1
     stepClips: []
     jumpClips: []
-    landClips:
-    - {fileID: 8300000, guid: 3e5a1f2853eca5740aa3d2846976ea5a, type: 3}
+    landClips: []
     lateTakeoffClips: []
     crumbSquatClips: []
     stingClips: []
     volume: 0.3
     pitchMin: 0.7
     pitchMax: 0.9
-    movementVfx: {fileID: 6370911210535196772, guid: 479620502856750468eb4ede0877ba97, type: 3}
-    particleAmountMultiplier: 1
+    sfxMigrated: 1
   - zone: 4
     topSpeedMult: 1
     accelMult: 0.75
     takeoffDelay: 0
     postLandSquat: 0
+    step:
+      clips:
+      - {fileID: 8300000, guid: 4750a0cea21a1974f9ab88fd2da11c7b, type: 3}
+      - {fileID: 8300000, guid: c0a399e955a023e4eab3f9f19d67d96d, type: 3}
+      - {fileID: 8300000, guid: 42490a9c60ba1984c913d11a4f6ef923, type: 3}
+      volume: 0.7
+      pitchMin: 0.96
+      pitchMax: 1.06
+    jump:
+      clips:
+      - {fileID: 8300000, guid: f937a0516fc5c9a4cbe2aa3bbd55d18d, type: 3}
+      volume: 0.8
+      pitchMin: 0.97
+      pitchMax: 1.05
+    land:
+      clips:
+      - {fileID: 8300000, guid: 9240ae5f5fa43a748a6fd3a9db629181, type: 3}
+      volume: 0.7
+      pitchMin: 0.96
+      pitchMax: 1.04
+    lateTakeoff:
+      clips: []
+      volume: 0.8
+      pitchMin: 0.98
+      pitchMax: 1.03
+    crumbSquat:
+      clips: []
+      volume: 0.8
+      pitchMin: 0.98
+      pitchMax: 1.03
+    sting:
+      clips:
+      - {fileID: 8300000, guid: 5d859710c8fa03244860b6c829b4bb8d, type: 3}
+      volume: 0.7
+      pitchMin: 1
+      pitchMax: 1
+    movementVfx: {fileID: 5820215151866595481, guid: 33cf2ce4eb975794aaf73963f0633164, type: 3}
+    particleAmountMultiplier: 1
     stepClips: []
     jumpClips: []
     landClips: []
@@ -107,22 +285,56 @@ MonoBehaviour:
     volume: 1
     pitchMin: 0.95
     pitchMax: 1.05
-    movementVfx: {fileID: 5820215151866595481, guid: 33cf2ce4eb975794aaf73963f0633164, type: 3}
-    particleAmountMultiplier: 1
+    sfxMigrated: 1
   - zone: 5
     topSpeedMult: 1
     accelMult: 1
     takeoffDelay: 0
     postLandSquat: 0.12
+    step:
+      clips:
+      - {fileID: 8300000, guid: a73fe28f6c3dc014687135551dc5fd4f, type: 3}
+      - {fileID: 8300000, guid: 7d6b046d4028ee047977a3531703dc86, type: 3}
+      - {fileID: 8300000, guid: 8fb3676ef1776b14b83ad18cf890d5a7, type: 3}
+      volume: 0.7
+      pitchMin: 0.96
+      pitchMax: 1.06
+    jump:
+      clips:
+      - {fileID: 8300000, guid: f937a0516fc5c9a4cbe2aa3bbd55d18d, type: 3}
+      volume: 0.8
+      pitchMin: 0.97
+      pitchMax: 1.05
+    land:
+      clips:
+      - {fileID: 8300000, guid: 94292ab44949e4f4a8a78ccb2445d128, type: 3}
+      volume: 0.5
+      pitchMin: 0.7
+      pitchMax: 0.9
+    lateTakeoff:
+      clips: []
+      volume: 0.8
+      pitchMin: 0.98
+      pitchMax: 1.03
+    crumbSquat:
+      clips: []
+      volume: 0.8
+      pitchMin: 0.98
+      pitchMax: 1.03
+    sting:
+      clips: []
+      volume: 0.7
+      pitchMin: 1
+      pitchMax: 1
+    movementVfx: {fileID: 361364159359479902, guid: b13c6e5eb33f9f84fb26f4939376f87d, type: 3}
+    particleAmountMultiplier: 1
     stepClips: []
     jumpClips: []
-    landClips:
-    - {fileID: 8300000, guid: 94292ab44949e4f4a8a78ccb2445d128, type: 3}
+    landClips: []
     lateTakeoffClips: []
     crumbSquatClips: []
     stingClips: []
     volume: 0.5
     pitchMin: 0.7
     pitchMax: 0.9
-    movementVfx: {fileID: 361364159359479902, guid: b13c6e5eb33f9f84fb26f4939376f87d, type: 3}
-    particleAmountMultiplier: 1
+    sfxMigrated: 1

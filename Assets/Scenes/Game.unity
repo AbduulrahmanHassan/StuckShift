@@ -919,7 +919,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: be457431e1dcf514a8a4a64aff054a61, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MusicPlayer
-  loop: {fileID: 0}
+  loop: {fileID: 8300000, guid: 5def40c170f133147b2d86e531d30bd6, type: 3}
   normalVolume: 0.4
   duckedVolume: 0.18
   deathVolume: 0.12
