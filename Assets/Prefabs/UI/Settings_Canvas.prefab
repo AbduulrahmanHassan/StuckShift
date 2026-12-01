@@ -1133,6 +1133,7 @@ GameObject:
   - component: {fileID: 5389939964629795133}
   - component: {fileID: 5545800627689991270}
   - component: {fileID: 1564553316320492113}
+  - component: {fileID: 3054759579413996735}
   m_Layer: 5
   m_Name: Settings_Canvas
   m_TagString: Untagged
@@ -1223,6 +1224,21 @@ MonoBehaviour:
   m_BlockingMask:
     serializedVersion: 2
     m_Bits: 4294967295
+--- !u!114 &3054759579413996735
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8620999903397552076}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 44005cd18325d284e9bcc05752c8ccc7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SettingsPanel
+  musicControl: {fileID: 4845488545466808219}
+  sfxControl: {fileID: 9168095657546627907}
+  fullscreenToggle: {fileID: 0}
 --- !u!1 &8900825454098609321
 GameObject:
   m_ObjectHideFlags: 0

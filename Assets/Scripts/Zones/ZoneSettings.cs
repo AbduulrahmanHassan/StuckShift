@@ -3,6 +3,63 @@ using UnityEngine;
 
 namespace StuckShift.Zones
 {
+    /// <summary>One sound: its own clips, volume and pitch range.</summary>
+    [Serializable]
+    public sealed class SfxSlot
+    {
+        [Tooltip("Drop one or more clips. With several, one is picked at random each time.")]
+        public AudioClip[] clips;
+        [Range(0f, 1f)] public float volume = 1f;
+        [Range(0.5f, 2f)] public float pitchMin = 0.95f;
+        [Range(0.5f, 2f)] public float pitchMax = 1.05f;
+
+        public SfxSlot() { }
+
+        public SfxSlot(float volume, float pitchMin, float pitchMax)
+        {
+            this.volume = volume;
+            this.pitchMin = pitchMin;
+            this.pitchMax = pitchMax;
+        }
+
+        public bool HasClips
+        {
+            get
+            {
+                if (clips == null) return false;
+                for (int i = 0; i < clips.Length; i++)
+                    if (clips[i] != null) return true;
+                return false;
+            }
+        }
+
+        public AudioClip Pick()
+        {
+            if (clips == null || clips.Length == 0) return null;
+            if (clips.Length == 1) return clips[0];
+
+            int start = UnityEngine.Random.Range(0, clips.Length);
+            for (int i = 0; i < clips.Length; i++)
+            {
+                AudioClip c = clips[(start + i) % clips.Length];
+                if (c != null) return c;
+            }
+            return null;
+        }
+
+        public float RandomPitch()
+        {
+            return pitchMax <= pitchMin ? pitchMin : UnityEngine.Random.Range(pitchMin, pitchMax);
+        }
+
+        public void Clamp()
+        {
+            volume = Mathf.Clamp01(volume);
+            pitchMin = Mathf.Max(0.1f, pitchMin);
+            if (pitchMax < pitchMin) pitchMax = pitchMin;
+        }
+    }
+
     [Serializable]
     public sealed class ZoneEffectSet
     {
@@ -18,16 +75,16 @@ namespace StuckShift.Zones
         [Tooltip("Crumbs 0.12s")]
         public float postLandSquat = 0f;
 
-        [Header("SFX SLOTS (drop clips later; several = random pick)")]
-        public AudioClip[] stepClips;
-        public AudioClip[] jumpClips;
-        public AudioClip[] landClips;
-        public AudioClip[] lateTakeoffClips;   
-        public AudioClip[] crumbSquatClips;    
-        public AudioClip[] stingClips;         
-        [Range(0f, 1f)] public float volume = 1f;
-        [Range(0.5f, 1.5f)] public float pitchMin = 0.95f;
-        [Range(0.5f, 1.5f)] public float pitchMax = 1.05f;
+        [Header("SFX (every sound has its own volume and pitch range)")]
+        public SfxSlot step = new SfxSlot(0.7f, 0.96f, 1.06f);
+        public SfxSlot jump = new SfxSlot(0.8f, 0.97f, 1.05f);
+        public SfxSlot land = new SfxSlot(0.9f, 0.96f, 1.04f);
+        [Tooltip("Soda only.")]
+        public SfxSlot lateTakeoff = new SfxSlot(0.8f, 0.98f, 1.03f);
+        [Tooltip("Crumbs only.")]
+        public SfxSlot crumbSquat = new SfxSlot(0.8f, 0.98f, 1.03f);
+        [Tooltip("Plays once when this zone's stretch starts.")]
+        public SfxSlot sting = new SfxSlot(0.7f, 1f, 1f);
 
         [Header("VFX SLOT (Particle System prefab, drop later)")]
         [Tooltip("ONE pixel effect used for every movement in this zone: step, jump, land, late takeoff, squat.")]
@@ -35,6 +92,57 @@ namespace StuckShift.Zones
 
         [Tooltip("Scales how many particles this zone emits per action. 1 = default, 0.5 = half.")]
         [Range(0.1f, 2f)] public float particleAmountMultiplier = 1f;
+
+        // ---- old shared SFX fields, kept hidden so your existing clips can be migrated ----
+        [HideInInspector] public AudioClip[] stepClips;
+        [HideInInspector] public AudioClip[] jumpClips;
+        [HideInInspector] public AudioClip[] landClips;
+        [HideInInspector] public AudioClip[] lateTakeoffClips;
+        [HideInInspector] public AudioClip[] crumbSquatClips;
+        [HideInInspector] public AudioClip[] stingClips;
+        [HideInInspector] public float volume = 1f;
+        [HideInInspector] public float pitchMin = 0.95f;
+        [HideInInspector] public float pitchMax = 1.05f;
+        [HideInInspector] public bool sfxMigrated;
+
+        /// <summary>Moves clips (and the old shared volume and pitch) into the new slots, once.</summary>
+        public bool MigrateLegacySfx()
+        {
+            if (sfxMigrated) return false;
+
+            Move(ref stepClips, step);
+            Move(ref jumpClips, jump);
+            Move(ref landClips, land);
+            Move(ref lateTakeoffClips, lateTakeoff);
+            Move(ref crumbSquatClips, crumbSquat);
+            Move(ref stingClips, sting);
+
+            sfxMigrated = true;
+            return true;
+        }
+
+        private void Move(ref AudioClip[] source, SfxSlot target)
+        {
+            if (target == null || source == null || source.Length == 0) return;
+
+            if (target.clips == null || target.clips.Length == 0)
+                target.clips = source;
+
+            target.volume = volume;
+            target.pitchMin = pitchMin;
+            target.pitchMax = pitchMax;
+            source = null;
+        }
+
+        public void ClampSfx()
+        {
+            if (step != null) step.Clamp();
+            if (jump != null) jump.Clamp();
+            if (land != null) land.Clamp();
+            if (lateTakeoff != null) lateTakeoff.Clamp();
+            if (crumbSquat != null) crumbSquat.Clamp();
+            if (sting != null) sting.Clamp();
+        }
     }
 
     [CreateAssetMenu(fileName = "ZoneSettings", menuName = "Stuck Shift/Zone Settings")]
@@ -78,10 +186,38 @@ namespace StuckShift.Zones
             return null;
         }
 
-       
+        // ---------- editor helpers ----------
 
         private void Reset() { EnsureAllZones(); }
-        private void OnValidate() { EnsureAllZones(); }
+
+        private void OnValidate()
+        {
+            EnsureAllZones();
+            MigrateAllSfx();
+            ClampAllSfx();
+        }
+
+        [ContextMenu("Migrate old SFX")]
+        private void MigrateAllSfx()
+        {
+            if (zones == null) return;
+
+            bool changed = false;
+            for (int i = 0; i < zones.Length; i++)
+                if (zones[i] != null && zones[i].MigrateLegacySfx())
+                    changed = true;
+
+#if UNITY_EDITOR
+            if (changed) UnityEditor.EditorUtility.SetDirty(this);
+#endif
+        }
+
+        private void ClampAllSfx()
+        {
+            if (zones == null) return;
+            for (int i = 0; i < zones.Length; i++)
+                if (zones[i] != null) zones[i].ClampSfx();
+        }
 
         [ContextMenu("Reset gameplay numbers to GDD defaults")]
         private void ResetGameplayDefaults()
@@ -107,7 +243,7 @@ namespace StuckShift.Zones
                 }
                 if (found) continue;
 
-                var e = new ZoneEffectSet { zone = all[z] };
+                var e = new ZoneEffectSet { zone = all[z], sfxMigrated = true };
                 ApplyGameplayDefaults(e);
                 Array.Resize(ref zones, zones.Length + 1);
                 zones[zones.Length - 1] = e;
@@ -132,7 +268,7 @@ namespace StuckShift.Zones
                 case PlatformZone.Coffee: e.topSpeedMult = 1.20f; break;
                 case PlatformZone.Hair:   e.accelMult = 0.75f;    break;
                 case PlatformZone.Crumbs: e.postLandSquat = 0.12f; break;
-                
+                // Clean and Dust: no gameplay effect.
             }
         }
     }

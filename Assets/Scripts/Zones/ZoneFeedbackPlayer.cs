@@ -5,7 +5,11 @@ using StuckShift.Shared;
 
 namespace StuckShift.Zones
 {
-    
+    /// <summary>
+    /// Dev 5. One movement particle effect per zone plus per-zone SFX.
+    /// Every sound has its own clips, volume and pitch range (SfxSlot).
+    /// Empty slots are skipped. Everything is instantiated once in Awake.
+    /// </summary>
     [RequireComponent(typeof(ZoneController))]
     public sealed class ZoneFeedbackPlayer : MonoBehaviour
     {
@@ -76,7 +80,7 @@ namespace StuckShift.Zones
                 _zones.ZoneStarted -= OnZoneStarted;
         }
 
-        
+        // ------------------------------------------------------------------ build
 
         private void BuildVoices()
         {
@@ -115,7 +119,10 @@ namespace StuckShift.Zones
             }
         }
 
-        
+        /// <summary>
+        /// Movement effect is kept "playing" with its own emission turned off,
+        /// so we can fire exact particle counts with Emit().
+        /// </summary>
         private ParticleSystem SpawnBurstSystem(ParticleSystem prefab)
         {
             if (prefab == null) return null;
@@ -136,7 +143,7 @@ namespace StuckShift.Zones
             return inst;
         }
 
-        
+        // ------------------------------------------------------------------ per-frame
 
         private void Update()
         {
@@ -176,17 +183,17 @@ namespace StuckShift.Zones
             Runtime r = RuntimeUnderPlayer();
             if (r == null) return;
 
-            PlaySfx(r.set.stepClips, r.set);
+            PlaySfx(r.set.step);
             Burst(r, _settings.stepParticles);
         }
 
-        
+        // ------------------------------------------------------------------ event handlers
 
         private void OnJumped()
         {
             Runtime r = RuntimeUnderPlayer();
             if (r == null) return;
-            PlaySfx(r.set.jumpClips, r.set);
+            PlaySfx(r.set.jump);
             Burst(r, _settings.jumpParticles);
         }
 
@@ -194,7 +201,7 @@ namespace StuckShift.Zones
         {
             Runtime r = RuntimeUnderPlayer();
             if (r == null) return;
-            PlaySfx(r.set.landClips, r.set);
+            PlaySfx(r.set.land);
             Burst(r, _settings.landParticles);
         }
 
@@ -202,7 +209,7 @@ namespace StuckShift.Zones
         {
             Runtime r = RuntimeUnderPlayer();
             if (r == null) return;
-            PlaySfx(r.set.lateTakeoffClips, r.set);
+            PlaySfx(r.set.lateTakeoff);
             Burst(r, _settings.lateTakeoffParticles);
         }
 
@@ -210,7 +217,7 @@ namespace StuckShift.Zones
         {
             Runtime r = RuntimeUnderPlayer();
             if (r == null) return;
-            PlaySfx(r.set.crumbSquatClips, r.set);
+            PlaySfx(r.set.crumbSquat);
             Burst(r, _settings.crumbSquatParticles);
         }
 
@@ -218,10 +225,11 @@ namespace StuckShift.Zones
         {
             Runtime r = Get(zone);
             if (r == null) return;
-            PlaySfx(r.set.stingClips, r.set);
+            PlaySfx(r.set.sting);
         }
 
-        
+        // ------------------------------------------------------------------ helpers
+
         private Runtime Get(PlatformZone zone)
         {
             int i = (int)zone;
@@ -239,7 +247,7 @@ namespace StuckShift.Zones
             return new Vector3(player.transform.position.x, y, 0f);
         }
 
-        
+        /// <summary>Emits the zone's movement effect at the feet. Fewer particles as strength shrinks.</summary>
         private void Burst(Runtime r, int baseCount)
         {
             if (r == null || r.movement == null || baseCount <= 0) return;
@@ -252,20 +260,22 @@ namespace StuckShift.Zones
             r.movement.Emit(count);
         }
 
-        private void PlaySfx(AudioClip[] clips, ZoneEffectSet set)
+        /// <summary>Plays one slot using ITS OWN volume and pitch range, scaled by the SFX slider.</summary>
+        private void PlaySfx(SfxSlot slot)
         {
-            if (clips == null || clips.Length == 0) return;
+            if (slot == null || !slot.HasClips) return;
 
-            AudioClip clip = clips[Random.Range(0, clips.Length)];
+            AudioClip clip = slot.Pick();
             if (clip == null) return;
 
             AudioSource v = _voices[_nextVoice];
             _nextVoice = (_nextVoice + 1) % _voices.Length;
 
+            // Zones fade toward a trace as the player gambles, but never below minFeedbackScale.
             float scale = Mathf.Lerp(_settings.minFeedbackScale, 1f, _zones.Strength);
 
-            v.pitch = Random.Range(set.pitchMin, set.pitchMax);
-            v.volume = Mathf.Clamp01(set.volume * scale);
+            v.pitch = slot.RandomPitch();
+            v.volume = Mathf.Clamp01(slot.volume * scale * AudioManager.SfxGain);
             v.clip = clip;
             v.Play();
         }
