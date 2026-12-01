@@ -1,3 +1,4 @@
+using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -7,18 +8,17 @@ using UnityEditor;
 #endif
 
 /// <summary>
-/// Main menu controller: Start, Costume, Settings, Exit.
+/// Main menu controller: Start, Costume, Settings, Leaderboard, Exit.
 /// Assign the buttons in the Inspector and the listeners are added for you,
 /// or leave them empty and hook the public methods to the buttons' OnClick yourself.
 /// </summary>
 public class MainMenu : MonoBehaviour
 {
-    private const string LeaderboardButtonText = "Leaderboard";
-    private const string LeaderboardPanelName = "Leaderboard_Panel";
-
     [Header("Scene")]
     [Tooltip("Exact name of your gameplay scene. It must be added in File > Build Settings.")]
     [SerializeField] private string gameSceneName = "MainScene";
+    [Tooltip("Fade the screen out and back in when starting the game (uses SceneFader).")]
+    [SerializeField] private bool fadeIntoGame = true;
 
     [Header("Buttons (optional, auto-wired)")]
     [SerializeField] private Button startButton;
@@ -27,19 +27,30 @@ public class MainMenu : MonoBehaviour
     [SerializeField] private Button settingsBackButton;
     [SerializeField] private Button exitButton;
     [SerializeField] private Button leaderboardButton;
-
-    [Header("Canvases")]
-    [SerializeField] private GameObject mainMenuCanvas;
-    [SerializeField] private GameObject settingsCanvas;
+    [SerializeField] private Button leaderboardBackButton;
 
     [Header("Panels")]
-    [Tooltip("The object holding the 4 menu buttons.")]
+    [Tooltip("The object holding the menu buttons.")]
     [SerializeField] private GameObject menuPanel;
     [SerializeField] private GameObject settingsPanel;
     [SerializeField] private GameObject leaderboardPanel;
+
+    [Header("Leaderboard")]
+    [Tooltip("Optional: one text that lists the whole leaderboard. Leave empty when the panel uses LeaderboardPanel columns.")]
     [SerializeField] private TMP_Text leaderboardText;
     [Tooltip("Optional: assign your own username input field from the scene.")]
     [SerializeField] private TMP_InputField usernameInput;
+
+    [Header("Panel Animations (leave an Animator empty to switch that panel instantly)")]
+    [SerializeField] private Animator menuAnimator;
+    [SerializeField] private Animator settingsAnimator;
+    [SerializeField] private Animator leaderboardAnimator;
+    [Tooltip("Animator state played when a panel appears.")]
+    [SerializeField] private string openState = "Open";
+    [Tooltip("Animator state played before a panel is hidden.")]
+    [SerializeField] private string closeState = "Close";
+
+    private bool isSwitching;
 
     [Header("Costume")]
     [Tooltip("The menu character (the one with PlayerSkinApplier).")]
@@ -57,15 +68,14 @@ public class MainMenu : MonoBehaviour
         if (settingsBackButton != null) settingsBackButton.onClick.AddListener(CloseSettings);
         if (exitButton != null) exitButton.onClick.AddListener(ExitGame);
 
-        ResolveCanvases();
-        EnsureLeaderboardUI();
+        if (leaderboardButton != null) leaderboardButton.onClick.AddListener(OpenLeaderboard);
+        if (leaderboardBackButton != null) leaderboardBackButton.onClick.AddListener(CloseLeaderboard);
+
         InitializeUsernameInput();
 
-        if (settingsCanvas != null) settingsCanvas.SetActive(false);
-        if (mainMenuCanvas != null) mainMenuCanvas.SetActive(true);
         if (settingsPanel != null) settingsPanel.SetActive(false);
-        if (menuPanel != null) menuPanel.SetActive(true);
         if (leaderboardPanel != null) leaderboardPanel.SetActive(false);
+        if (menuPanel != null) menuPanel.SetActive(true);
     }
 
     private void Start()
@@ -76,12 +86,17 @@ public class MainMenu : MonoBehaviour
 
     public void StartGame()
     {
+        if (isSwitching) return;
+
         if (!Application.CanStreamedLevelBeLoaded(gameSceneName))
         {
             Debug.LogError($"MainMenu: scene '{gameSceneName}' is not in Build Settings or the name is wrong.", this);
             return;
         }
-        SceneManager.LoadScene(gameSceneName);
+        if (fadeIntoGame)
+            SceneFader.FadeToScene(gameSceneName);
+        else
+            SceneManager.LoadScene(gameSceneName);
     }
 
     public void NextCostume()
@@ -97,64 +112,74 @@ public class MainMenu : MonoBehaviour
 
     public void OpenSettings()
     {
-        ResolveCanvases();
-
-        if (leaderboardPanel != null) leaderboardPanel.SetActive(false);
-        if (mainMenuCanvas != null) mainMenuCanvas.SetActive(false);
-        if (settingsCanvas != null) settingsCanvas.SetActive(true);
-        if (settingsPanel != null) settingsPanel.SetActive(true);
-        if (menuPanel != null) menuPanel.SetActive(false);
+        if (isSwitching) return;
+        StartCoroutine(SwitchPanels(menuPanel, menuAnimator, settingsPanel, settingsAnimator));
     }
 
     public void CloseSettings()
     {
-        ResolveCanvases();
-
-        if (settingsCanvas != null) settingsCanvas.SetActive(false);
-        if (mainMenuCanvas != null) mainMenuCanvas.SetActive(true);
-        if (settingsPanel != null) settingsPanel.SetActive(false);
-        if (menuPanel != null) menuPanel.SetActive(true);
-        if (leaderboardPanel != null) leaderboardPanel.SetActive(false);
+        if (isSwitching) return;
+        StartCoroutine(SwitchPanels(settingsPanel, settingsAnimator, menuPanel, menuAnimator));
     }
 
-    public void ToggleLeaderboard()
+    public void OpenLeaderboard()
     {
-        EnsureLeaderboardUI();
+        if (isSwitching || leaderboardPanel == null) return;
 
-        if (leaderboardPanel == null)
-        {
-            return;
-        }
+        if (usernameInput != null)
+            usernameInput.text = StuckShift.UI.LeaderboardStore.GetCurrentUsername();
+        RefreshLeaderboardText();
 
-        bool show = !leaderboardPanel.activeSelf;
-        leaderboardPanel.SetActive(show);
-
-        if (menuPanel != null)
-        {
-            menuPanel.SetActive(!show);
-        }
-
-        if (show)
-        {
-            if (usernameInput != null)
-            {
-                usernameInput.text = StuckShift.UI.LeaderboardStore.GetCurrentUsername();
-            }
-            RefreshLeaderboardText();
-        }
+        StartCoroutine(SwitchPanels(menuPanel, menuAnimator, leaderboardPanel, leaderboardAnimator));
     }
 
     public void CloseLeaderboard()
     {
-        if (leaderboardPanel != null)
+        if (isSwitching || leaderboardPanel == null) return;
+        StartCoroutine(SwitchPanels(leaderboardPanel, leaderboardAnimator, menuPanel, menuAnimator));
+    }
+
+    /// <summary>Opens the leaderboard if it is closed, closes it if it is open.</summary>
+    public void ToggleLeaderboard()
+    {
+        if (leaderboardPanel == null) return;
+
+        if (leaderboardPanel.activeSelf)
+            CloseLeaderboard();
+        else
+            OpenLeaderboard();
+    }
+
+    private IEnumerator SwitchPanels(GameObject from, Animator fromAnimator,
+                                     GameObject to, Animator toAnimator)
+    {
+        isSwitching = true;
+
+        // 1. Play the closing animation while the old panel is still visible.
+        yield return PlayAndWait(fromAnimator, closeState);
+        if (from != null) from.SetActive(false);
+
+        // 2. Show the new panel, then play its opening animation.
+        if (to != null) to.SetActive(true);
+        yield return PlayAndWait(toAnimator, openState);
+
+        isSwitching = false;
+    }
+
+    private IEnumerator PlayAndWait(Animator animator, string stateName)
+    {
+        if (animator == null || !animator.isActiveAndEnabled) yield break;
+
+        int state = Animator.StringToHash(stateName);
+        if (!animator.HasState(0, state))
         {
-            leaderboardPanel.SetActive(false);
+            Debug.LogWarning($"MainMenu: '{animator.name}' has no state named '{stateName}' on its first layer.", animator);
+            yield break;
         }
 
-        if (menuPanel != null)
-        {
-            menuPanel.SetActive(true);
-        }
+        animator.Play(state, 0, 0f);
+        animator.Update(0f); // apply the first frame now, which also avoids a one-frame flash
+        yield return new WaitForSecondsRealtime(animator.GetCurrentAnimatorStateInfo(0).length);
     }
 
     public void ExitGame()
@@ -166,97 +191,7 @@ public class MainMenu : MonoBehaviour
 #endif
     }
 
-    private void ResolveCanvases()
-    {
-        if (mainMenuCanvas != null && settingsCanvas != null) return;
-
-        Canvas[] canvases = FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-        for (int i = 0; i < canvases.Length; i++)
-        {
-            GameObject canvasObj = canvases[i].gameObject;
-            if (canvasObj.scene != gameObject.scene) continue;
-
-            if (mainMenuCanvas == null && canvasObj.name == "MainMenu_Canvas")
-            {
-                mainMenuCanvas = canvasObj;
-            }
-            else if (settingsCanvas == null && canvasObj.name == "Settings_Canvas")
-            {
-                settingsCanvas = canvasObj;
-            }
-        }
-    }
-
-    private void EnsureLeaderboardUI()
-    {
-        if (mainMenuCanvas == null)
-        {
-            ResolveCanvases();
-        }
-
-        if (menuPanel != null && leaderboardButton == null)
-        {
-            leaderboardButton = CreateMenuButtonFromTemplate("Leaderboard", LeaderboardButtonText);
-            if (leaderboardButton != null)
-            {
-                leaderboardButton.onClick.AddListener(ToggleLeaderboard);
-            }
-        }
-
-        if (leaderboardPanel != null)
-        {
-            return;
-        }
-
-        Transform existing = mainMenuCanvas != null ? mainMenuCanvas.transform.Find(LeaderboardPanelName) : null;
-        if (existing != null)
-        {
-            leaderboardPanel = existing.gameObject;
-            leaderboardText = leaderboardPanel.GetComponentInChildren<TMP_Text>(true);
-            return;
-        }
-
-        if (mainMenuCanvas == null)
-        {
-            return;
-        }
-
-        leaderboardPanel = new GameObject(LeaderboardPanelName, typeof(RectTransform), typeof(Image));
-        leaderboardPanel.transform.SetParent(mainMenuCanvas.transform, false);
-        leaderboardPanel.SetActive(false);
-
-        RectTransform panelRect = (RectTransform)leaderboardPanel.transform;
-        panelRect.anchorMin = new Vector2(0.5f, 0.5f);
-        panelRect.anchorMax = new Vector2(0.5f, 0.5f);
-        panelRect.pivot = new Vector2(0.5f, 0.5f);
-        panelRect.sizeDelta = new Vector2(700f, 760f);
-
-        Image panelImage = leaderboardPanel.GetComponent<Image>();
-        panelImage.color = new Color(0.06f, 0.06f, 0.09f, 0.94f);
-
-        GameObject textObject = new GameObject("LeaderboardText", typeof(RectTransform), typeof(TextMeshProUGUI));
-        textObject.transform.SetParent(leaderboardPanel.transform, false);
-
-        RectTransform textRect = (RectTransform)textObject.transform;
-        textRect.anchorMin = new Vector2(0f, 0f);
-        textRect.anchorMax = new Vector2(1f, 1f);
-        textRect.offsetMin = new Vector2(30f, 90f);
-        textRect.offsetMax = new Vector2(-30f, -30f);
-
-        leaderboardText = textObject.GetComponent<TMP_Text>();
-        leaderboardText.enableAutoSizing = true;
-        leaderboardText.fontSizeMin = 20f;
-        leaderboardText.fontSizeMax = 34f;
-        leaderboardText.alignment = TextAlignmentOptions.TopLeft;
-        leaderboardText.color = Color.white;
-        leaderboardText.raycastTarget = false;
-
-        Button closeButton = CreateOverlayButton(leaderboardPanel.transform, "Back", new Vector2(0f, -315f));
-        if (closeButton != null)
-        {
-            closeButton.onClick.AddListener(CloseLeaderboard);
-        }
-    }
+    // ---------------------------------------------------------------- leaderboard
 
     private void InitializeUsernameInput()
     {
@@ -268,129 +203,6 @@ public class MainMenu : MonoBehaviour
         usernameInput.onEndEdit.RemoveListener(OnUsernameEdited);
         usernameInput.onEndEdit.AddListener(OnUsernameEdited);
         usernameInput.text = StuckShift.UI.LeaderboardStore.GetCurrentUsername();
-    }
-
-    private Button CreateMenuButtonFromTemplate(string objectName, string label)
-    {
-        Button template = settingsButton != null ? settingsButton :
-                          startButton != null ? startButton :
-                          exitButton;
-
-        if (template == null || template.transform.parent == null)
-        {
-            return CreateMenuButtonFallback(objectName, label);
-        }
-
-        GameObject buttonObject = Instantiate(template.gameObject, template.transform.parent);
-        buttonObject.name = objectName;
-        buttonObject.SetActive(true);
-
-        Button button = buttonObject.GetComponent<Button>();
-        if (button == null)
-        {
-            return null;
-        }
-        button.onClick.RemoveAllListeners();
-
-        TMP_Text text = buttonObject.GetComponentInChildren<TMP_Text>(true);
-        if (text != null)
-        {
-            text.text = label;
-        }
-
-        PlaceLeaderboardBeforeQuit(buttonObject.transform);
-        return button;
-    }
-
-    private Button CreateMenuButtonFallback(string objectName, string label)
-    {
-        RectTransform menuRect = menuPanel != null ? menuPanel.GetComponent<RectTransform>() : null;
-        if (menuRect == null)
-        {
-            return null;
-        }
-
-        GameObject buttonObject = new GameObject(objectName, typeof(RectTransform), typeof(Image), typeof(Button));
-        buttonObject.transform.SetParent(menuRect, false);
-
-        RectTransform rect = (RectTransform)buttonObject.transform;
-        rect.sizeDelta = new Vector2(360f, 70f);
-
-        Image image = buttonObject.GetComponent<Image>();
-        image.sprite = UnityEngine.Resources.GetBuiltinResource<Sprite>("UI/Skin/UISprite.psd");
-        image.type = Image.Type.Sliced;
-        image.color = Color.white;
-
-        Button button = buttonObject.GetComponent<Button>();
-
-        GameObject textObject = new GameObject("Text", typeof(RectTransform), typeof(TextMeshProUGUI));
-        textObject.transform.SetParent(buttonObject.transform, false);
-
-        RectTransform textRect = (RectTransform)textObject.transform;
-        textRect.anchorMin = Vector2.zero;
-        textRect.anchorMax = Vector2.one;
-        textRect.offsetMin = Vector2.zero;
-        textRect.offsetMax = Vector2.zero;
-
-        TMP_Text text = textObject.GetComponent<TMP_Text>();
-        text.text = label;
-        text.enableAutoSizing = true;
-        text.fontSizeMin = 20f;
-        text.fontSizeMax = 42f;
-        text.alignment = TextAlignmentOptions.Center;
-        text.color = new Color(0.2f, 0.2f, 0.2f, 1f);
-        text.raycastTarget = false;
-        PlaceLeaderboardBeforeQuit(buttonObject.transform);
-        return button;
-    }
-
-    private void PlaceLeaderboardBeforeQuit(Transform leaderboardTransform)
-    {
-        if (leaderboardTransform == null || exitButton == null || exitButton.transform.parent != leaderboardTransform.parent)
-        {
-            return;
-        }
-
-        int quitIndex = exitButton.transform.GetSiblingIndex();
-        leaderboardTransform.SetSiblingIndex(Mathf.Max(0, quitIndex));
-    }
-
-    private Button CreateOverlayButton(Transform parent, string label, Vector2 anchoredPosition)
-    {
-        GameObject buttonObject = new GameObject(label + "Button", typeof(RectTransform), typeof(Image), typeof(Button));
-        buttonObject.transform.SetParent(parent, false);
-
-        RectTransform rect = (RectTransform)buttonObject.transform;
-        rect.anchorMin = new Vector2(0.5f, 0.5f);
-        rect.anchorMax = new Vector2(0.5f, 0.5f);
-        rect.pivot = new Vector2(0.5f, 0.5f);
-        rect.anchoredPosition = anchoredPosition;
-        rect.sizeDelta = new Vector2(220f, 60f);
-
-        Image image = buttonObject.GetComponent<Image>();
-        image.sprite = UnityEngine.Resources.GetBuiltinResource<Sprite>("UI/Skin/UISprite.psd");
-        image.type = Image.Type.Sliced;
-
-        Button button = buttonObject.GetComponent<Button>();
-
-        GameObject textObject = new GameObject("Text", typeof(RectTransform), typeof(TextMeshProUGUI));
-        textObject.transform.SetParent(buttonObject.transform, false);
-
-        RectTransform textRect = (RectTransform)textObject.transform;
-        textRect.anchorMin = Vector2.zero;
-        textRect.anchorMax = Vector2.one;
-        textRect.offsetMin = Vector2.zero;
-        textRect.offsetMax = Vector2.zero;
-
-        TMP_Text text = textObject.GetComponent<TMP_Text>();
-        text.text = label;
-        text.enableAutoSizing = true;
-        text.fontSizeMin = 18f;
-        text.fontSizeMax = 32f;
-        text.alignment = TextAlignmentOptions.Center;
-        text.color = new Color(0.2f, 0.2f, 0.2f, 1f);
-        text.raycastTarget = false;
-        return button;
     }
 
     private void OnUsernameEdited(string value)
@@ -405,6 +217,13 @@ public class MainMenu : MonoBehaviour
 
     private void RefreshLeaderboardText()
     {
+        // The column layout (LeaderboardPanel) refreshes itself whenever the panel opens.
+        if (leaderboardPanel != null)
+        {
+            var columns = leaderboardPanel.GetComponentInChildren<LeaderboardPanel>(true);
+            if (columns != null && columns.isActiveAndEnabled) columns.Refresh();
+        }
+
         if (leaderboardText == null)
         {
             return;
