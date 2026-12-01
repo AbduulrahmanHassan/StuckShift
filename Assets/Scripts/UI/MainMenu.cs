@@ -38,8 +38,6 @@ public class MainMenu : MonoBehaviour
     [Header("Leaderboard")]
     [Tooltip("Optional: one text that lists the whole leaderboard. Leave empty when the panel uses LeaderboardPanel columns.")]
     [SerializeField] private TMP_Text leaderboardText;
-    [Tooltip("Optional: assign your own username input field from the scene.")]
-    [SerializeField] private TMP_InputField usernameInput;
 
     [Header("Panel Animations (leave an Animator empty to switch that panel instantly)")]
     [SerializeField] private Animator menuAnimator;
@@ -51,6 +49,12 @@ public class MainMenu : MonoBehaviour
     [SerializeField] private string closeState = "Close";
 
     private bool isSwitching;
+
+    [Header("Leaderboard name")]
+    [Tooltip("Name field on the main menu. The name is saved before the game starts.")]
+    [SerializeField] private PlayerNameInput playerNameInput;
+    [Tooltip("If on, Start does nothing until a name is typed (the field gets focus instead).")]
+    [SerializeField] private bool requireName = true;
 
     [Header("Costume")]
     [Tooltip("The menu character (the one with PlayerSkinApplier).")]
@@ -70,8 +74,6 @@ public class MainMenu : MonoBehaviour
 
         if (leaderboardButton != null) leaderboardButton.onClick.AddListener(OpenLeaderboard);
         if (leaderboardBackButton != null) leaderboardBackButton.onClick.AddListener(CloseLeaderboard);
-
-        InitializeUsernameInput();
 
         if (settingsPanel != null) settingsPanel.SetActive(false);
         if (leaderboardPanel != null) leaderboardPanel.SetActive(false);
@@ -93,6 +95,18 @@ public class MainMenu : MonoBehaviour
             Debug.LogError($"MainMenu: scene '{gameSceneName}' is not in Build Settings or the name is wrong.", this);
             return;
         }
+
+        if (playerNameInput != null)
+        {
+            if (requireName && !playerNameInput.HasName)
+            {
+                playerNameInput.Focus();
+                return;
+            }
+            playerNameInput.SaveCurrent();
+        }
+
+        isSwitching = true; // block other buttons while the scene fades out
         if (fadeIntoGame)
             SceneFader.FadeToScene(gameSceneName);
         else
@@ -126,8 +140,6 @@ public class MainMenu : MonoBehaviour
     {
         if (isSwitching || leaderboardPanel == null) return;
 
-        if (usernameInput != null)
-            usernameInput.text = StuckShift.UI.LeaderboardStore.GetCurrentUsername();
         RefreshLeaderboardText();
 
         StartCoroutine(SwitchPanels(menuPanel, menuAnimator, leaderboardPanel, leaderboardAnimator));
@@ -192,28 +204,6 @@ public class MainMenu : MonoBehaviour
     }
 
     // ---------------------------------------------------------------- leaderboard
-
-    private void InitializeUsernameInput()
-    {
-        if (usernameInput == null)
-        {
-            return;
-        }
-
-        usernameInput.onEndEdit.RemoveListener(OnUsernameEdited);
-        usernameInput.onEndEdit.AddListener(OnUsernameEdited);
-        usernameInput.text = StuckShift.UI.LeaderboardStore.GetCurrentUsername();
-    }
-
-    private void OnUsernameEdited(string value)
-    {
-        StuckShift.UI.LeaderboardStore.SetCurrentUsername(value);
-        if (usernameInput != null)
-        {
-            usernameInput.text = StuckShift.UI.LeaderboardStore.GetCurrentUsername();
-        }
-        RefreshLeaderboardText();
-    }
 
     private void RefreshLeaderboardText()
     {

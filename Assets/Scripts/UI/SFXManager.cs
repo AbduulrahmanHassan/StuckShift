@@ -71,10 +71,6 @@ namespace StuckShift.UI
             {
                 audioSource.PlayOneShot(clip);
             }
-            else
-            {
-                Debug.Log($"[SFXManager] Played sound: {soundId}");
-            }
         }
 
         private void BuildClipDictionary()

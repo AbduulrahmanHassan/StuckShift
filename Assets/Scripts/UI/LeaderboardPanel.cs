@@ -6,19 +6,22 @@ using UnityEngine;
 
 /// <summary>
 /// Fills the leaderboard's text columns each time the panel is shown.
-/// Put this on the leaderboard panel.
-/// Data comes from LeaderboardStore (the same runs the death card shows).
+/// Reads the same store the game writes to when a run ends (LeaderboardStore),
+/// so names typed in the main menu show up here.
+/// Put this on the leaderboard panel. Any column left empty is skipped.
 /// </summary>
 public class LeaderboardPanel : MonoBehaviour
 {
     [SerializeField] private TMP_Text rankColumn;
-    [Tooltip("Optional. When empty, the player's name is shown next to the rank instead.")]
     [SerializeField] private TMP_Text nameColumn;
     [SerializeField] private TMP_Text scoreColumn;
     [SerializeField] private TMP_Text floorColumn;
 
-    [Tooltip("How many rows the art has room for.")]
-    [SerializeField, Min(1)] private int rowsToShow = Leaderboard.MaxEntries;
+    [Tooltip("How many rows to show (empty rows are drawn as ---).")]
+    [SerializeField, Range(1, LeaderboardStore.MaxEntries)] private int rows = LeaderboardStore.MaxEntries;
+
+    [Tooltip("Rows belonging to the name typed in the main menu are drawn in this color.")]
+    [SerializeField] private Color currentPlayerColor = new Color(1f, 0.85f, 0.2f);
 
     private void OnEnable()
     {
@@ -27,33 +30,44 @@ public class LeaderboardPanel : MonoBehaviour
 
     public void Refresh()
     {
-        if (rankColumn == null || scoreColumn == null || floorColumn == null)
-        {
-            Debug.LogWarning("LeaderboardPanel: assign the rank, score and floor text columns.", this);
-            return;
-        }
-
         IReadOnlyList<LeaderboardEntry> entries = LeaderboardStore.GetEntries();
+        string me = LeaderboardStore.GetCurrentUsername();
+        string highlight = "#" + ColorUtility.ToHtmlStringRGB(currentPlayerColor);
+
         var ranks = new StringBuilder();
         var names = new StringBuilder();
         var scores = new StringBuilder();
         var floors = new StringBuilder();
 
-        for (int i = 0; i < rowsToShow; i++)
+        for (int i = 0; i < rows; i++)
         {
             bool filled = entries != null && i < entries.Count;
-            string rank = (i + 1).ToString();
-            string user = filled ? entries[i].username : "---";
+            LeaderboardEntry e = filled ? entries[i] : null;
+            bool mine = filled && string.Equals(e.username, me, System.StringComparison.OrdinalIgnoreCase);
 
-            ranks.AppendLine(nameColumn != null ? rank : $"{rank}. {user}");
-            names.AppendLine(user);
-            scores.AppendLine(filled ? entries[i].score.ToString() : "---");
-            floors.AppendLine(filled ? entries[i].floor.ToString() : "---");
+            AppendCell(ranks, (i + 1).ToString(), mine, highlight);
+            AppendCell(names, filled ? e.username : "---", mine, highlight);
+            AppendCell(scores, filled ? e.score.ToString() : "---", mine, highlight);
+            AppendCell(floors, filled ? e.floor.ToString() : "---", mine, highlight);
         }
 
-        rankColumn.text = ranks.ToString().TrimEnd();
-        if (nameColumn != null) nameColumn.text = names.ToString().TrimEnd();
-        scoreColumn.text = scores.ToString().TrimEnd();
-        floorColumn.text = floors.ToString().TrimEnd();
+        SetText(rankColumn, ranks);
+        SetText(nameColumn, names);
+        SetText(scoreColumn, scores);
+        SetText(floorColumn, floors);
+    }
+
+    private static void AppendCell(StringBuilder sb, string value, bool highlighted, string color)
+    {
+        if (highlighted) sb.Append("<color=").Append(color).Append('>');
+        sb.Append(value);
+        if (highlighted) sb.Append("</color>");
+        sb.Append('\n');
+    }
+
+    private static void SetText(TMP_Text column, StringBuilder sb)
+    {
+        if (column != null)
+            column.text = sb.ToString().TrimEnd('\n');
     }
 }

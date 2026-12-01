@@ -166,12 +166,6 @@ public class PlatformRowGenerator : MonoBehaviour
         nextRowY = currentY;
 
         isInitialized = true;
-
-        Debug.Log(
-            $"Generated initial rows. Seed: {LastUsedSeed}. " +
-            $"Full-speed jump height: {TheoreticalJumpHeight:F2}",
-            this
-        );
     }
 
     private void Update()

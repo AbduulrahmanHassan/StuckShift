@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -9,8 +10,9 @@ using UnityEditor;
 namespace StuckShift.UI
 {
     /// <summary>
-    /// Controls the in-game pause menu: Resume, Settings (opens Settings_Canvas), and Quit.
-    /// Toggle pause with the Escape key.
+    /// In-game pause menu, built to match the main menu: Resume, Settings and Quit buttons
+    /// (with the same press animations / UIButtonFX) and the same Settings panel.
+    /// Toggle with Escape. Everything runs on unscaled time, so it works while the game is paused.
     /// </summary>
     public sealed class PauseMenuController : MonoBehaviour
     {
@@ -21,11 +23,13 @@ namespace StuckShift.UI
         [SerializeField] private string mainMenuSceneName = "MainMenu";
         [Tooltip("If true, Quit returns to the main menu scene. If false, quits the application.")]
         [SerializeField] private bool quitToMainMenu = true;
+        [Tooltip("Fade out when going back to the main menu (uses SceneFader).")]
+        [SerializeField] private bool fadeToMainMenu = true;
 
         [Header("Canvases & Panels")]
-        [Tooltip("Root object of the pause menu UI (e.g. PauseMenu_Canvas or PauseMenu_Panel).")]
+        [Tooltip("Root object of the pause menu UI (the panel holding the buttons).")]
         [SerializeField] private GameObject pauseMenuRoot;
-        [Tooltip("Settings_Canvas to open from the pause menu. Auto-found by name if left empty.")]
+        [Tooltip("Settings panel opened from the pause menu. Auto-found by name if left empty.")]
         [SerializeField] private GameObject settingsCanvas;
 
         [Header("Buttons (optional if wired via OnClick)")]
@@ -34,11 +38,18 @@ namespace StuckShift.UI
         [SerializeField] private Button settingsBackButton;
         [SerializeField] private Button quitButton;
 
+        [Header("Panel Animations (leave an Animator empty to switch that panel instantly)")]
+        [SerializeField] private Animator pauseAnimator;
+        [SerializeField] private Animator settingsAnimator;
+        [SerializeField] private string openState = "Open";
+        [SerializeField] private string closeState = "Close";
+
         [Header("Optional Dependencies")]
         [SerializeField] private DeathCardController deathCardController;
 
         private bool isPaused;
         private bool isInSettings;
+        private bool isSwitching;
 
         public bool IsPaused => isPaused;
 
@@ -61,7 +72,7 @@ namespace StuckShift.UI
         private void Update()
         {
             Keyboard keyboard = Keyboard.current;
-            if (keyboard == null || !keyboard.escapeKey.wasPressedThisFrame)
+            if (keyboard == null || !keyboard.escapeKey.wasPressedThisFrame || isSwitching)
             {
                 return;
             }
@@ -93,51 +104,53 @@ namespace StuckShift.UI
 
         public void PauseGame()
         {
+            if (isPaused || isSwitching) return;
+
             isPaused = true;
             isInSettings = false;
             Time.timeScale = 0f;
 
             if (settingsCanvas != null) settingsCanvas.SetActive(false);
-            if (pauseMenuRoot != null) pauseMenuRoot.SetActive(true);
+            StartCoroutine(SwitchPanels(null, null, pauseMenuRoot, pauseAnimator));
         }
 
         public void ResumeGame()
         {
-            isPaused = false;
-            isInSettings = false;
-            Time.timeScale = 1f;
-
-            if (settingsCanvas != null) settingsCanvas.SetActive(false);
-            if (pauseMenuRoot != null) pauseMenuRoot.SetActive(false);
+            if (!isPaused || isSwitching) return;
+            StartCoroutine(ResumeRoutine());
         }
 
         public void OpenSettings()
         {
+            if (!isPaused || isInSettings || isSwitching) return;
+
             ResolveSettingsCanvas();
             isInSettings = true;
-
-            if (pauseMenuRoot != null) pauseMenuRoot.SetActive(false);
-            if (settingsCanvas != null) settingsCanvas.SetActive(true);
+            StartCoroutine(SwitchPanels(pauseMenuRoot, pauseAnimator, settingsCanvas, settingsAnimator));
         }
 
         public void CloseSettings()
         {
+            if (!isInSettings || isSwitching) return;
+
             ResolveSettingsCanvas();
             isInSettings = false;
-
-            if (settingsCanvas != null) settingsCanvas.SetActive(false);
-            if (pauseMenuRoot != null) pauseMenuRoot.SetActive(true);
+            StartCoroutine(SwitchPanels(settingsCanvas, settingsAnimator, pauseMenuRoot, pauseAnimator));
         }
 
         public void QuitGame()
         {
+            if (isSwitching) return;
+
+            isSwitching = true;
             Time.timeScale = 1f;
             isPaused = false;
             isInSettings = false;
 
             if (quitToMainMenu && Application.CanStreamedLevelBeLoaded(mainMenuSceneName))
             {
-                SceneManager.LoadScene(mainMenuSceneName);
+                if (fadeToMainMenu) SceneFader.FadeToScene(mainMenuSceneName);
+                else SceneManager.LoadScene(mainMenuSceneName);
                 return;
             }
 
@@ -146,6 +159,47 @@ namespace StuckShift.UI
 #else
             Application.Quit();
 #endif
+        }
+
+        private IEnumerator ResumeRoutine()
+        {
+            GameObject open = isInSettings ? settingsCanvas : pauseMenuRoot;
+            Animator openAnimator = isInSettings ? settingsAnimator : pauseAnimator;
+
+            yield return SwitchPanels(open, openAnimator, null, null);
+
+            if (settingsCanvas != null) settingsCanvas.SetActive(false);
+            if (pauseMenuRoot != null) pauseMenuRoot.SetActive(false);
+
+            isPaused = false;
+            isInSettings = false;
+            Time.timeScale = 1f;
+        }
+
+        private IEnumerator SwitchPanels(GameObject from, Animator fromAnimator, GameObject to, Animator toAnimator)
+        {
+            isSwitching = true;
+
+            yield return PlayAndWait(fromAnimator, closeState);
+            if (from != null) from.SetActive(false);
+
+            if (to != null) to.SetActive(true);
+            yield return PlayAndWait(toAnimator, openState);
+
+            isSwitching = false;
+        }
+
+        private static IEnumerator PlayAndWait(Animator animator, string stateName)
+        {
+            if (animator == null || !animator.isActiveAndEnabled) yield break;
+
+            int state = Animator.StringToHash(stateName);
+            if (!animator.HasState(0, state)) yield break;
+
+            animator.updateMode = AnimatorUpdateMode.UnscaledTime;
+            animator.Play(state, 0, 0f);
+            animator.Update(0f);
+            yield return new WaitForSecondsRealtime(animator.GetCurrentAnimatorStateInfo(0).length);
         }
 
         private void WireButtons()

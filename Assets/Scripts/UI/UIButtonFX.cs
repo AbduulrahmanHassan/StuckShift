@@ -12,6 +12,10 @@ using UnityEngine.UI;
 ///
 /// Sounds: one clip for hover, one for press. Plays through an AudioSource on this object
 /// (added automatically).
+///
+/// Click delay: with "Wait For Animation" on, the Button's OnClick runs only after the press
+/// animation has finished, so scene loads / panel switches don't cut the animation off.
+/// Listeners added in any Awake are delayed too; code that runs later should use AddClickListener.
 /// </summary>
 [DisallowMultipleComponent]
 public class UIButtonFX : MonoBehaviour,
@@ -41,6 +45,14 @@ public class UIButtonFX : MonoBehaviour,
     [Tooltip("Optional. Created automatically if empty.")]
     [SerializeField] private AudioSource audioSource;
 
+    [Header("Click delay")]
+    [Tooltip("Run the button's OnClick only after the press animation has finished playing.")]
+    [SerializeField] private bool waitForAnimation = true;
+    [Tooltip("Minimum wait before OnClick runs, in seconds (real time). Also used when there is no Animator.")]
+    [SerializeField, Min(0f)] private float minClickDelay = 0f;
+    [Tooltip("Safety cap so a looping / stuck animation never blocks the click forever.")]
+    [SerializeField, Min(0.05f)] private float maxClickDelay = 1.5f;
+
     [Header("Simple scale effect (optional)")]
     [Tooltip("A quick scale change on hover / press, in case you want it on top of (or instead of) the animation.")]
     [SerializeField] private bool useScale = false;
@@ -49,6 +61,7 @@ public class UIButtonFX : MonoBehaviour,
     [SerializeField] private float scaleSpeed = 18f;
 
     private Selectable selectable;
+    private Button button;
     private int hoverHash, pressedHash, triggerHash;
     private bool hasHover, hasPressed, hasTrigger;
 
@@ -56,11 +69,22 @@ public class UIButtonFX : MonoBehaviour,
     private bool pressed;
     private Vector3 baseScale;
 
+    // The button's real OnClick (inspector + code listeners). The Button itself only calls our relay.
+    private Button.ButtonClickedEvent deferredClick;
+    private Coroutine pendingClick;
+    private bool pressedByPointer;
+    private int idleStateHash;
+    private bool idleCaptured;
+
     private bool Interactable => selectable == null || selectable.interactable;
+
+    /// <summary>True while a click is waiting for the press animation to finish.</summary>
+    public bool IsClickPending => pendingClick != null;
 
     private void Awake()
     {
         selectable = GetComponent<Selectable>();
+        button = selectable as Button;
         baseScale = transform.localScale;
 
         if (animator == null)
@@ -101,9 +125,29 @@ public class UIButtonFX : MonoBehaviour,
                 return true;
         }
 
-        Debug.LogWarning(
-            $"UIButtonFX on '{name}': Animator has no {type} parameter named '{paramName}'.", this);
+        // Not every button animator has every parameter (e.g. no hover state): just skip it.
         return false;
+    }
+
+    // Start runs after every Awake in the scene, so listeners that other scripts add in their
+    // Awake (MainMenu, PauseMenuController...) are already on onClick and move over with it.
+    private void Start()
+    {
+        CaptureIdleState();
+
+        if (!waitForAnimation || button == null)
+            return;
+
+        deferredClick = button.onClick;
+        button.onClick = new Button.ButtonClickedEvent();
+        button.onClick.AddListener(OnButtonClicked);
+    }
+
+    private void OnDestroy()
+    {
+        // Give the real event back so nobody holding a reference to the Button is surprised.
+        if (button != null && deferredClick != null)
+            button.onClick = deferredClick;
     }
 
     private void OnDisable()
@@ -111,7 +155,99 @@ public class UIButtonFX : MonoBehaviour,
         // If the menu panel is closed while hovered, don't come back in a stuck state.
         hovered = false;
         pressed = false;
+        pressedByPointer = false;
         transform.localScale = baseScale;
+
+        // The button was hidden (or the scene unloaded) mid-animation: drop the waiting click.
+        pendingClick = null;
+    }
+
+    /// <summary>
+    /// Adds a listener to the button's real click event (the one that waits for the animation).
+    /// Use this instead of button.onClick.AddListener for code that runs after Start.
+    /// </summary>
+    public void AddClickListener(UnityEngine.Events.UnityAction action)
+    {
+        if (deferredClick != null) deferredClick.AddListener(action);
+        else if (button != null) button.onClick.AddListener(action);
+    }
+
+    private void OnButtonClicked()
+    {
+        if (pendingClick != null)
+            return; // ignore double clicks while the animation plays
+
+        if (!isActiveAndEnabled)
+        {
+            deferredClick?.Invoke();
+            return;
+        }
+
+        pendingClick = StartCoroutine(InvokeAfterAnimation());
+    }
+
+    private System.Collections.IEnumerator InvokeAfterAnimation()
+    {
+        // Keyboard / gamepad Submit never sends PointerDown: play the press animation ourselves.
+        bool pulsedPress = false;
+        if (!pressedByPointer)
+        {
+            SetPressed(true);
+            if (hasTrigger) animator.SetTrigger(triggerHash);
+            Play(pressClip, pressVolume);
+            pulsedPress = true;
+        }
+        pressedByPointer = false;
+
+        float elapsed = 0f;
+
+        // Let the Animator pick up the parameter change and enter the press state.
+        yield return null;
+        elapsed += Time.unscaledDeltaTime;
+
+        if (pulsedPress)
+            SetPressed(false);
+
+        if (animator != null && (hasPressed || hasTrigger))
+        {
+            while (elapsed < maxClickDelay && animator != null && animator.isActiveAndEnabled
+                   && IsPressAnimationPlaying())
+            {
+                yield return null;
+                elapsed += Time.unscaledDeltaTime;
+            }
+        }
+
+        while (elapsed < minClickDelay)
+        {
+            yield return null;
+            elapsed += Time.unscaledDeltaTime;
+        }
+
+        pendingClick = null;
+        deferredClick?.Invoke();
+    }
+
+    private bool IsPressAnimationPlaying()
+    {
+        if (animator.IsInTransition(0))
+            return true;
+
+        AnimatorStateInfo info = animator.GetCurrentAnimatorStateInfo(0);
+        if (idleCaptured && info.shortNameHash == idleStateHash)
+            return false; // back on the resting state: animation done
+
+        return info.normalizedTime < 1f; // one full play of the press clip
+    }
+
+    private void CaptureIdleState()
+    {
+        if (idleCaptured || animator == null || !animator.isActiveAndEnabled
+            || animator.runtimeAnimatorController == null)
+            return;
+
+        idleStateHash = animator.GetCurrentAnimatorStateInfo(0).shortNameHash;
+        idleCaptured = true;
     }
 
     private void Update()
@@ -142,8 +278,10 @@ public class UIButtonFX : MonoBehaviour,
 
     public void OnPointerDown(PointerEventData eventData)
     {
-        if (!Interactable) return;
+        if (!Interactable || pendingClick != null) return;
+        CaptureIdleState();
         SetPressed(true);
+        pressedByPointer = true;
 
         if (hasTrigger)
             animator.SetTrigger(triggerHash);

@@ -160,6 +160,8 @@ namespace StuckShift.Zones
             );
         }
 
+#if UNITY_EDITOR
+        // Editor-only debug readout; never shown in builds.
         private void OnGUI()
         {
             if (!showDebugOverlay || player == null) return;
@@ -170,5 +172,6 @@ namespace StuckShift.Zones
                 $"TopSpeed x{m.TopSpeedMult:F2}  Accel x{m.AccelMult:F2}  " +
                 $"Delay {m.TakeoffDelay:F3}  Squat {m.PostLandSquat:F3}");
         }
+#endif
     }
 }
