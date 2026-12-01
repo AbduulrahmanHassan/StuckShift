@@ -3822,7 +3822,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ec6e6bfc6d707f4790ba522a4784418, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StuckShift.UI.ScoreManager
-  resetScoreOnQuit: 1
+  resetScoreOnQuit: 0
 --- !u!4 &1819346778
 Transform:
   m_ObjectHideFlags: 0

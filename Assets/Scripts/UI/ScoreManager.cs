@@ -15,8 +15,9 @@ namespace StuckShift.UI
         private const string BEST_FLOOR_KEY = "StuckShift_BestFloor";
 
         [Header("Persistence Options")]
-        [Tooltip("If true, saved high scores in PlayerPrefs are cleared when the game or play session ends.")]
-        [SerializeField] private bool resetScoreOnQuit = true;
+        [Tooltip("If true, best score AND the whole leaderboard (plus the saved player name) are wiped when the game " +
+                 "or play session ends. Leave off so the leaderboard persists; use ResetAllScores() for a manual reset.")]
+        [SerializeField] private bool resetScoreOnQuit = false;
 
         public static ScoreManager Instance { get; private set; }
 
