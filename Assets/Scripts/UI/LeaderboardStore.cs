@@ -21,17 +21,40 @@ namespace StuckShift.UI
 
         public static int LastSubmittedRank { get; private set; }
 
-        public static bool HasSavedUsername => PlayerPrefs.HasKey(PlayerNameKey);
+        /// <summary>Name used for a run when nobody typed one.</summary>
+        public const string DefaultUsername = "Player";
+
+        /// <summary>
+        /// True only when the player really typed a name. Older builds saved the fallback "Player"
+        /// whenever the field was left empty, so that value does not count as a typed name.
+        /// </summary>
+        public static bool HasSavedUsername
+        {
+            get
+            {
+                if (!PlayerPrefs.HasKey(PlayerNameKey)) return false;
+                string saved = PlayerPrefs.GetString(PlayerNameKey, string.Empty);
+                return !string.IsNullOrWhiteSpace(saved) &&
+                       !string.Equals(saved.Trim(), DefaultUsername, System.StringComparison.Ordinal);
+            }
+        }
 
         public static string GetCurrentUsername()
         {
-            return LeaderboardModel.NormalizeUsername(PlayerPrefs.GetString(PlayerNameKey, "Player"));
+            return LeaderboardModel.NormalizeUsername(PlayerPrefs.GetString(PlayerNameKey, DefaultUsername));
         }
 
         public static void SetCurrentUsername(string username)
         {
-            string normalized = LeaderboardModel.NormalizeUsername(username);
-            PlayerPrefs.SetString(PlayerNameKey, normalized);
+            // An empty field means "no name yet": don't store the "Player" fallback.
+            if (string.IsNullOrWhiteSpace(username))
+            {
+                PlayerPrefs.DeleteKey(PlayerNameKey);
+                PlayerPrefs.Save();
+                return;
+            }
+
+            PlayerPrefs.SetString(PlayerNameKey, LeaderboardModel.NormalizeUsername(username));
             PlayerPrefs.Save();
         }
 

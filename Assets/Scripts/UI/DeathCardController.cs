@@ -40,9 +40,9 @@ namespace StuckShift.UI
         private bool isLeaving;
         private Coroutine showRoutine;
 
-        /// <summary>True from the moment the player dies (also during the short delay before the card shows),
-        /// so the pause menu never opens on Esc after death.</summary>
-        public bool IsVisible => isWaitingForRestart || showRoutine != null;
+        /// <summary>True from the moment the player dies (also during the short delay before the card shows,
+        /// and while fading back to the main menu), so the pause menu never opens on Esc after death.</summary>
+        public bool IsVisible => isWaitingForRestart || showRoutine != null || isLeaving;
 
         private void Awake()
         {

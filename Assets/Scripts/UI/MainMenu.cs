@@ -100,7 +100,7 @@ public class MainMenu : MonoBehaviour
         {
             if (requireName && !playerNameInput.HasName)
             {
-                playerNameInput.Focus();
+                playerNameInput.ShowMissingNameWarning();
                 return;
             }
             playerNameInput.SaveCurrent();
